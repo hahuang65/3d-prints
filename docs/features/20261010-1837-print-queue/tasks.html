@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Print Next - Tasks</title>
+  <style>
+    :root {
+      --ink: #17211d;
+      --muted: #64716b;
+      --paper: #f4f3ed;
+      --panel: #fffefa;
+      --line: #d9ddd6;
+      --accent: #c8f04a;
+      --blue: #27667b;
+      --orange: #d86438;
+      --deep: #20302a;
+      --pending: #725b2d;
+      --shadow: 0 14px 38px rgba(28, 39, 35, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 3px; }
+    h1, h2, h3, p { margin-top: 0; }
+    .hero { padding: 48px clamp(20px, 6vw, 84px) 38px; color: #f8f9f1; background: var(--deep); }
+    .hero-inner { max-width: 1320px; margin: 0 auto; }
+    .eyebrow { margin-bottom: 10px; color: var(--accent); font-size: .75rem; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin-bottom: 13px; font-size: clamp(2.7rem, 7vw, 6rem); line-height: .92; letter-spacing: -.065em; }
+    .hero p { max-width: 780px; color: #c8d0ca; }
+    .hero-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+    .hero-links a { border: 1px solid #607068; border-radius: 999px; padding: 7px 11px; color: white; font-size: .75rem; font-weight: 750; text-decoration: none; }
+    main { max-width: 1420px; margin: 0 auto; padding: 34px clamp(13px, 4vw, 60px) 80px; }
+    .summary-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; margin-bottom: 24px; }
+    .summary-card, .graph, .slice { border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); }
+    .summary-card { padding: 21px; }
+    .summary-card h2 { margin-bottom: 8px; font-size: 1.05rem; }
+    .summary-card p { margin-bottom: 0; color: var(--muted); font-size: .88rem; }
+    .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+    .count { border-radius: 12px; padding: 12px; background: #f2f3ed; }
+    .count strong { display: block; font-size: 1.6rem; line-height: 1; }
+    .count span { color: var(--muted); font-size: .7rem; font-weight: 750; text-transform: uppercase; }
+    .mode-line { display: flex; align-items: center; gap: 10px; margin-top: 11px; }
+    .mode-badge, .status-badge, .dependency-badge, .story-badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: .68rem;
+      font-weight: 850;
+      letter-spacing: .03em;
+    }
+    .mode-badge { color: #254331; background: #dcefcf; }
+    .status-badge { color: var(--pending); background: #f5ead0; }
+    .dependency-badge { color: #48534e; background: #e9ece7; }
+    .story-badge { color: #315562; background: #e2f0f3; }
+    .graph { margin-bottom: 28px; padding: 22px; }
+    .graph h2 { margin-bottom: 4px; }
+    .graph > p { color: var(--muted); font-size: .85rem; }
+    .graph-scroll { overflow-x: auto; padding-bottom: 7px; }
+    .graph-grid { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); gap: 11px; min-width: 920px; align-items: stretch; }
+    .lane { display: grid; gap: 8px; align-content: start; }
+    .lane-title { color: var(--muted); font-size: .7rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+    .node { position: relative; border: 1px solid #cdd2cc; border-radius: 11px; padding: 10px; background: #f9faf5; font-size: .76rem; }
+    .node strong { display: block; margin-bottom: 3px; color: var(--blue); }
+    .node small { color: var(--muted); }
+    .node::after { position: absolute; right: -13px; top: 50%; color: var(--orange); content: "→"; font-weight: 900; }
+    .lane:last-child .node::after { content: ""; }
+    .parallel-note { margin-top: 13px; border-left: 4px solid var(--accent); padding: 9px 12px; color: #4c5d54; background: #f5f8e8; font-size: .8rem; }
+    .section-heading { display: flex; justify-content: space-between; gap: 18px; align-items: end; margin: 30px 0 14px; }
+    .section-heading h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -.04em; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: .83rem; }
+    .slice-list { display: grid; gap: 16px; }
+    .slice { overflow: hidden; }
+    .slice-header { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 15px; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .slice-number { display: grid; width: 52px; height: 52px; place-items: center; border: 2px solid var(--deep); border-radius: 14px; background: var(--accent); font-weight: 950; }
+    .slice-title h3 { margin-bottom: 3px; font-size: 1.14rem; letter-spacing: -.02em; }
+    .slice-title p { margin: 0; color: var(--muted); font-size: .78rem; }
+    .slice-meta { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .slice-body { display: grid; grid-template-columns: minmax(220px, .7fr) minmax(0, 1.3fr); gap: 22px; padding: 19px 20px 22px; }
+    .facts { display: grid; gap: 13px; align-content: start; }
+    .fact { border-left: 3px solid #cfd5ce; padding-left: 11px; }
+    .fact strong { display: block; margin-bottom: 3px; color: #4e5c56; font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; }
+    .fact p { margin: 0; color: var(--muted); font-size: .82rem; }
+    .build h4, .criteria h4 { margin: 0 0 7px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+    .build p { color: #3e4b45; font-size: .88rem; }
+    .criteria { margin-top: 15px; }
+    .criteria ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+    .criterion { display: grid; grid-template-columns: 77px 1fr; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: #fafaf6; }
+    .criterion-state { color: var(--pending); font-size: .68rem; font-weight: 850; text-transform: uppercase; }
+    .criterion span:last-child { color: #4b5852; font-size: .82rem; }
+    .coverage { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 22px; }
+    .coverage h2 { margin-bottom: 8px; }
+    .coverage p { color: var(--muted); font-size: .86rem; }
+    .coverage-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .coverage-list span { border: 1px solid #bed3d9; border-radius: 8px; padding: 5px 8px; color: #315562; background: #edf6f7; font-size: .72rem; font-weight: 800; }
+    .verification { margin-top: 24px; border: 1px solid #d7ddd6; border-radius: 14px; padding: 18px 20px; color: var(--muted); background: #f7f8f3; }
+    .verification h2 { margin-bottom: 7px; color: #40504a; font-size: 1rem; }
+    .verification p { margin-bottom: 6px; font-size: .82rem; }
+    .verification p:last-child { margin-bottom: 0; }
+    .verification code { border-radius: 5px; padding: 2px 5px; color: #4e5c56; background: #e7ebe5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .83em; }
+    @media (max-width: 900px) {
+      .summary-grid { grid-template-columns: 1fr; }
+      .slice-body { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .hero { padding-top: 34px; }
+      main { padding-inline: 9px; }
+      .slice-header { grid-template-columns: 50px 1fr; gap: 10px; padding-inline: 14px; }
+      .slice-number { width: 44px; height: 44px; }
+      .slice-meta { grid-column: 1 / -1; justify-content: flex-start; }
+      .slice-body { padding-inline: 14px; }
+      .criterion { grid-template-columns: 1fr; gap: 2px; }
+      .counts { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Approved scope · vertical implementation plan</p>
+      <h1>Print Next — Tasks</h1>
+      <p>Thirteen thin, demonstrable slices build the household print queue from a protected empty shell through source search and Fly.io packaging.</p>
+      <div class="hero-links">
+        <a href="specs.html">Approved Spec</a>
+        <a href="mockups.html">Approved UI Mockup</a>
+      </div>
+    </div>
+  </header>
+
+  <main data-artifact-kind="tasks" data-artifact-version="1">
+    <section class="summary-grid" aria-label="Plan summary">
+      <article class="summary-card">
+        <h2>Implementation shape</h2>
+        <p>Every slice includes its behavior test, service path, rendered behavior, and persistence or source boundary when relevant.</p>
+        <div class="counts">
+          <div class="count"><strong>13</strong><span>Total slices</span></div>
+          <div class="count"><strong>13</strong><span>Can run unattended</span></div>
+          <div class="count"><strong>0</strong><span>Need you present</span></div>
+        </div>
+      </article>
+      <article class="summary-card">
+        <h2>Human involvement</h2>
+        <div class="mode-line"><span class="mode-badge">AFK</span><p>All code and local verification can run unattended.</p></div>
+        <div class="mode-line"><span class="mode-badge" style="color:#66562e;background:#f4e7bf">HITL</span><p>No slice needs family input or production credentials.</p></div>
+        <p style="margin-top:12px">The household will deploy the finished service and configure Fly secrets afterward.</p>
+      </article>
+    </section>
+
+    <section class="graph" id="dependency-graph">
+      <h2>Dependency graph</h2>
+      <p>Arrows move left to right.</p>
+      <div class="graph-scroll" role="img" aria-label="Task dependency graph from protected shell through deployment packaging">
+        <div class="graph-grid">
+          <div class="lane"><span class="lane-title">Foundation</span><div class="node"><strong>S01</strong><small>Protected empty shell</small></div></div>
+          <div class="lane"><span class="lane-title">First queue path</span><div class="node"><strong>S02</strong><small>Manual link to queue</small></div></div>
+          <div class="lane"><span class="lane-title">Queue lifecycle</span><div class="node"><strong>S03</strong><small>Remove with Undo</small></div><div class="node"><strong>S04</strong><small>Touch reorder</small></div><div class="node"><strong>S05</strong><small>Complete to history</small></div><div class="node"><strong>S11</strong><small>Safe link metadata</small></div></div>
+          <div class="lane"><span class="lane-title">Search and history</span><div class="node"><strong>S06</strong><small>Requeue and delete</small></div><div class="node"><strong>S07</strong><small>Printables search</small></div><div class="node"><strong>S08 + S09</strong><small>Thingiverse and MakerWorld</small></div><div class="node"><strong>S10</strong><small>Federated expansion</small></div></div>
+          <div class="lane"><span class="lane-title">Finish</span><div class="node"><strong>S12</strong><small>Installable responsive app</small></div><div class="node"><strong>S13</strong><small>Fly.io package</small></div></div>
+        </div>
+      </div>
+      <div class="parallel-note"><strong>Parallel work:</strong> after S02, S03, S04, S05, S07, and S11 can be picked up independently where their stated dependencies allow; S08 and S09 can run in parallel after S07.</div>
+    </section>
+
+    <div class="section-heading"><div><h2>Vertical slices</h2><p>Each pending slice begins with one failing behavior test through its named public interface.</p></div><p>Status: 13 of 13 complete</p></div>
+
+    <section class="slice-list" aria-label="Implementation slices">
+      <article class="slice" data-slice-id="S01" data-status="complete" data-mode="AFK" data-dependencies="" data-stories="1,2,3,4">
+        <header class="slice-header">
+          <span class="slice-number">S01</span>
+          <div class="slice-title"><h3>Unlock a protected empty Print Next</h3><p>A family member can sign in and reach the three empty application surfaces.</p></div>
+          <div class="slice-meta"><span class="status-badge">Complete</span><span class="mode-badge">Can run unattended · AFK</span><span class="story-badge">Stories 1–4</span></div>
+        </header>
+        <div class="slice-body">
+          <div class="facts">
+            <div class="fact"><strong>Blocked by</strong><p>None.</p></div>
+            <div class="fact"><strong>Test surface</strong><p>Authenticated HTTP behavior and the Household access interface.</p></div>
+            <div class="fact"><strong>Why first</strong><p>Every later queue and search action needs one protected web and database boundary.</p></div>
+          </div>
+          <div>
+            <div class="build"><h4>What to build</h4><p>Create the smallest runnable Go service, initialize SQLite, validate one shared password, issue signed 30-day sessions, protect application actions, and render empty Queue, Search, and History views with the approved navigation hierarchy.</p></div>
+            <div class="criteria"><h4>Acceptance criteria</h4><ul>
+              <li class="criterion" data-criterion-id="S01-C01" data-status="complete"><span class="criterion-state">Complete</span><span>A correct household password opens the empty application and an incorrect password does not.</span></li>
+              <li class="criterion" data-criterion-id="S01-C02" data-status="complete"><span class="criterion-state">Complete</span><span>Protected pages and actions reject missing, expired, or altered sessions.</span></li>
+              <li class="criterion" data-criterion-id="S01-C03" data-status="complete"><span class="criterion-state">Complete</span><span>The session cookie has the approved secure properties and expires after 30 days.</span></li>
+              <li class="criterion" data-criterion-id="S01-C04" data-status="complete"><span class="criterion-state">Complete</span><span>Changing the configured password makes prior sessions invalid.</span></li>
+              <li class="criterion" data-criterion-id="S01-C05" data-status="complete"><span class="criterion-state">Complete</span><span>Credentials and session values do not appear in logs or rendered responses.</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slice" data-slice-id="S02" data-status="complete" data-mode="AFK" data-dependencies="S01" data-stories="5,6,9,10,13,22,23">
+        <header class="slice-header">
+          <span class="slice-number">S02</span>
+          <div class="slice-title"><h3>Add a model link to the print queue</h3><p>A pasted public model link becomes a persistent queue card that opens its source.</p></div>
+          <div class="slice-meta"><span class="status-badge">Complete</span><span class="mode-badge">Can run unattended · AFK</span><span class="dependency-badge">Needs S01</span><span class="story-badge">Stories 5, 6, 9, 10, 13, 22, 23</span></div>
+        </header>
+        <div class="slice-body">
+          <div class="facts">
+            <div class="fact"><strong>Blocked by</strong><p>S01.</p></div>
+            <div class="fact"><strong>Test surface</strong><p>Print planning add/list interface, then its authenticated HTTP rendering.</p></div>
+            <div class="fact"><strong>Visible result</strong><p>The household has its first durable, usable queue entry.</p></div>
+          </div>
+          <div>
+            <div class="build"><h4>What to build</h4><p>Accept a public HTTP or HTTPS source link, derive a safe fallback title and active identity without fetching the destination, add the entry at the end in one transaction, render its source and priority, and make the normal card open the source link.</p></div>
+            <div class="criteria"><h4>Acceptance criteria</h4><ul>
+              <li class="criterion" data-criterion-id="S02-C01" data-status="complete"><span class="criterion-state">Complete</span><span>A valid public model link creates the final queue entry and remains after a process restart.</span></li>
+              <li class="criterion" data-criterion-id="S02-C02" data-status="complete"><span class="criterion-state">Complete</span><span>The first entry is identified as the next print and its card opens only its validated source link.</span></li>
+              <li class="criterion" data-criterion-id="S02-C03" data-status="complete"><span class="criterion-state">Complete</span><span>An active duplicate is not added and the response identifies the existing entry.</span></li>
+              <li class="criterion" data-criterion-id="S02-C04" data-status="complete"><span class="criterion-state">Complete</span><span>Distinct known print-profile identities can coexist for the same model.</span></li>
+              <li class="criterion" data-criterion-id="S02-C05" data-status="complete"><span class="criterion-state">Complete</span><span>Unsupported schemes, malformed links, and non-public destinations are rejected without reaching a network service.</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slice" data-slice-id="S03" data-status="complete" data-mode="AFK" data-dependencies="S02" data-stories="12">
+        <header class="slice-header">
+          <span class="slice-number">S03</span>
+          <div class="slice-title"><h3>Remove an unfinished entry with Undo</h3><p>An accidental or unwanted queue entry can leave without becoming a completed print.</p></div>
+          <div class="slice-meta"><span class="status-badge">Complete</span><span class="mode-badge">Can run unattended · AFK</span><span class="dependency-badge">Needs S02</span><span class="story-badge">Story 12</span></div>
+        </header>
+        <div class="slice-body">
+          <div class="facts">
+            <div class="fact"><strong>Blocked by</strong><p>S02.</p></div>
+            <div class="fact"><strong>Test surface</strong><p>Authenticated queue removal HTTP behavior with the browser delay boundary.</p></div>
+            <div class="fact"><strong>Visible result</strong><p>Remove hides a card immediately and offers a short Undo action.</p></div>
+            <div class="fact" data-review-decision="PN-009"><strong>Removal behavior</strong><p>Only the latest removal has an Undo control.
+            Removing another entry replaces that control.
+            The household chose to keep this simple behavior.</p></div>
+          </div>
+          <div>
+            <div class="build"><h4>What to build</h4><p>Add the queue-card removal control, optimistically hide the card, delay the authenticated removal request, cancel it on Undo, and close the remaining priority gap when removal completes.</p></div>
+            <div class="criteria"><h4>Acceptance criteria</h4><ul>
+              <li class="criterion" data-criterion-id="S03-C01" data-status="complete"><span class="criterion-state">Complete</span><span>Remove hides the selected entry and announces the available Undo action.</span></li>
+              <li class="criterion" data-criterion-id="S03-C02" data-status="complete"><span class="criterion-state">Complete</span><span>Undo before the delay ends restores the unchanged queue and sends no removal.</span></li>
+              <li class="criterion" data-criterion-id="S03-C03" data-status="complete"><span class="criterion-state">Complete</span><span>An uninterrupted delay permanently removes the entry and leaves a contiguous priority order.</span></li>
+              <li class="criterion" data-criterion-id="S03-C04" data-status="complete"><span class="criterion-state">Complete</span><span>Removal never creates a print-history record.</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slice" data-slice-id="S04" data-status="complete" data-mode="AFK" data-dependencies="S02" data-stories="7,8">
+        <header class="slice-header">
+          <span class="slice-number">S04</span>
+          <div class="slice-title"><h3>Save a touch-first priority reorder</h3><p>Reorder mode changes the queue’s total order without changing normal card behavior.</p></div>
+          <div class="slice-meta"><span class="status-badge">Complete</span><span class="mode-badge">Can run unattended · AFK</span><span class="dependency-badge">Needs S02</span><span class="story-badge">Stories 7, 8</span></div>
+        </header>
+        <div class="slice-body">
+          <div class="facts">
+            <div class="fact"><strong>Blocked by</strong><p>S02.</p></div>
+            <div class="fact"><strong>Test surface</strong><p>Print planning reorder interface with one browser scenario for touch interaction.</p></div>
+            <div class="fact"><strong>Visible result</strong><p>Large handles appear only in Reorder mode and Done persists their order.</p></div>
+          </div>
+          <div>
+            <div class="build"><h4>What to build</h4><p>Add touch pointer dragging inside the approved temporary mode, renumber items as they move, and submit the complete ordered entry list when Done is selected.</p></div>
+            <div class="criteria"><h4>Acceptance criteria</h4><ul>
+              <li class="criterion" data-criterion-id="S04-C01" data-status="complete"><span class="criterion-state">Complete</span><span>Reorder mode displays large handles and suppresses source opening while dragging.</span></li>
+              <li class="criterion" data-criterion-id="S04-C02" data-status="complete"><span class="criterion-state">Complete</span><span>Done persists the new order and restores normal scrolling and card opening.</span></li>
+              <li class="criterion" data-criterion-id="S04-C03" data-status="complete"><span class="criterion-state">Complete</span><span>A reorder that omits, repeats, or invents an active entry is rejected without changing the queue.</span></li>
+              <li class="criterion" data-criterion-id="S04-C04" data-status="complete"><span class="criterion-state">Complete</span><span>The last successfully completed reorder wins without extra conflict behavior.</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slice" data-slice-id="S05" data-status="complete" data-mode="AFK" data-dependencies="S02" data-stories="10,11,24">
+        <header class="slice-header">
+          <span class="slice-number">S05</span>
+          <div class="slice-title"><h3>Complete a print into history</h3><p>A successful print leaves the queue and becomes the newest immutable history record.</p></div>
+          <div class="slice-meta"><span class="status-badge">Complete</span><span class="mode-badge">Can run unattended · AFK</span><span class="dependency-badge">Needs S02</span><span class="story-badge">Stories 10, 11, 24</span></div>
+        </header>
+        <div class="slice-body">
+          <div class="facts">
+            <div class="fact"><strong>Blocked by</strong><p>S02.</p></div>
+            <div class="fact"><strong>Test surface</strong><p>Print planning complete/history interface and authenticated rendering.</p></div>
+            <div class="fact"><strong>Visible result</strong><p>The checkbox moves one queue entry into newest-first Print history.</p></div>
+          </div>
+          <div>
+            <div class="build"><h4>What to build</h4><p>Add explicit completion, create a history snapshot in the same transaction that removes the active entry, close the priority gap, and render completed records newest first.</p></div>
+            <div class="criteria"><h4>Acceptance criteria</h4><ul>
+              <li class="criterion" data-criterion-id="S05-C01" data-status="complete"><span class="criterion-state">Complete</span><span>Completing an entry removes it from the queue and creates one history record with its completion time.</span></li>
+              <li class="criterion" data-criterion-id="S05-C02" data-status="complete"><span class="criterion-state">Complete</span><span>Print history orders completed records newest first.</span></li>
+              <li class="criterion" data-criterion-id="S05-C03" data-status="complete"><span class="criterion-state">Complete</span><span>Opening a source card never completes the entry.</span></li>
+              <li class="criterion" data-criterion-id="S05-C04" data-status="complete"><span class="criterion-state">Complete</span><span>A transaction failure leaves both the active queue and print history unchanged.</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slice" data-slice-id="S06" data-status="complete" data-mode="AFK" data-dependencies="S05" data-stories="6,25,26">
+        <header class="slice-header">
+          <span class="slice-number">S06</span>
+          <div class="slice-title"><h3>Requeue or permanently delete history</h3><p>Completed models can print again without losing history, or leave history after confirmation.</p></div>
+          <div class="slice-meta"><span class="status-badge">Complete</span><span class="mode-badge">Can run unattended · AFK</span><span class="dependency-badge">Needs S05</span><span class="story-badge">Stories 6, 25, 26</span></div>
+        </header>
+        <div class="slice-body">
+          <div class="facts">
+            <div class="fact"><strong>Blocked by</strong><p>S05.</p></div>
+            <div class="fact"><strong>Test surface</strong><p>Print planning requeue/delete interface and authenticated history actions.</p></div>
+            <div class="fact"><strong>Visible result</strong><p>History exposes distinct Requeue and Delete actions.</p></div>
+          </div>
+          <div>
+            <div class="build"><h4>What to build</h4><p>Copy a completed record into a new final queue entry while preserving the record, and require a named confirmation step before deleting history permanently.</p></div>
+            <div class="criteria"><h4>Acceptance criteria</h4><ul>
+              <li class="criterion" data-criterion-id="S06-C01" data-status="complete"><span class="criterion-state">Complete</span><span>Requeue creates a new final queue entry and retains the original completed record.</span></li>
+              <li class="criterion" data-criterion-id="S06-C02" data-status="complete"><span class="criterion-state">Complete</span><span>Requeue respects active duplicate prevention and focuses the existing entry when required.</span></li>
+              <li class="criterion" data-criterion-id="S06-C03" data-status="complete"><span class="criterion-state">Complete</span><span>Canceling delete leaves history unchanged.</span></li>
+              <li class="criterion" data-criterion-id="S06-C04" data-status="complete"><span class="criterion-state">Complete</span><span>Confirming delete removes only the selected completed record and cannot be undone.</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slice" data-slice-id="S07" data-status="complete" data-mode="AFK" data-dependencies="S02" data-stories="14,15,18,20,21">
+        <header class="slice-header">
+          <span class="slice-number">S07</span>
+          <div class="slice-title"><h3>Search Printables and queue a result</h3><p>The first integrated connector proves search-to-queue behavior end to end.</p></div>
+          <div class="slice-meta"><span class="status-badge">Complete</span><span class="mode-badge">Can run unattended · AFK</span><span class="dependency-badge">Needs S02</span><span class="story-badge">Stories 14, 15, 18, 20, 21</span></div>
+        </header>
+        <div class="slice-body">
+          <div class="facts">
+            <div class="fact"><strong>Blocked by</strong><p>S02.</p></div>
+            <div class="fact"><strong>Test surface</strong><p>Grouped search interface against a controlled Printables server, then search HTTP behavior.</p></div>
+            <div class="fact"><strong>Visible result</strong><p>A query renders a Printables group whose result can enter the queue immediately.</p></div>
+          </div>
+          <div>
+            <div class="build"><h4>What to build</h4><p>Establish the normalized grouped-search contract, translate one page of Printables GraphQL results, render title, creator, thumbnail, and source, and pass selected result identity through the existing queue interface.</p></div>
+            <div class="criteria"><h4>Acceptance criteria</h4><ul>
+              <li class="criterion" data-criterion-id="S07-C01" data-status="complete"><span class="criterion-state">Complete</span><span>A query returns up to 12 Printables results in source relevance order.</span></li>
+              <li class="criterion" data-criterion-id="S07-C02" data-status="complete"><span class="criterion-state">Complete</span><span>Missing optional creator or thumbnail data does not discard a valid result.</span></li>
+              <li class="criterion" data-criterion-id="S07-C03" data-status="complete"><span class="criterion-state">Complete</span><span>Add to queue persists the selected result and preserves an exact profile link when supplied.</span></li>
+              <li class="criterion" data-criterion-id="S07-C04" data-status="complete"><span class="criterion-state">Complete</span><span>Malformed or timed-out upstream responses produce a visible Printables unavailable state.</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slice" data-slice-id="S08" data-status="complete" data-mode="AFK" data-dependencies="S07" data-stories="14,16,17,18,20">
+        <header class="slice-header">
+          <span class="slice-number">S08</span>
+          <div class="slice-title"><h3>Add Thingiverse search with token isolation</h3><p>Thingiverse joins integrated search without making its credentials a system-wide dependency.</p></div>
+          <div class="slice-meta"><span class="status-badge">Complete</span><span class="mode-badge">Can run unattended · AFK</span><span class="dependency-badge">Needs S07</span><span class="story-badge">Stories 14, 16–18, 20</span></div>
+        </header>
+        <div class="slice-body">
+          <div class="facts">
+            <div class="fact"><strong>Blocked by</strong><p>S07.</p></div>
+            <div class="fact"><strong>Test surface</strong><p>Grouped search interface against a controlled Thingiverse API.</p></div>
+            <div class="fact"><strong>Visible result</strong><p>Thingiverse shows results or its own unavailable state beside Printables.</p></div>
+          </div>
+          <div>
+            <div class="build"><h4>What to build</h4><p>Translate Thingiverse token-authenticated results into the shared search contract, retain source identity for duplicate handling, and convert absent, rejected, or timed-out credentials into only the Thingiverse error state.</p></div>
+            <div class="criteria"><h4>Acceptance criteria</h4><ul>
+              <li class="criterion" data-criterion-id="S08-C01" data-status="complete"><span class="criterion-state">Complete</span><span>A valid token returns normalized Thingiverse results that can be queued.</span></li>
+              <li class="criterion" data-criterion-id="S08-C02" data-status="complete"><span class="criterion-state">Complete</span><span>A missing or rejected token marks only Thingiverse unavailable.</span></li>
+              <li class="criterion" data-criterion-id="S08-C03" data-status="complete"><span class="criterion-state">Complete</span><span>The token is never sent to the browser or written to logs.</span></li>
+              <li class="criterion" data-criterion-id="S08-C04" data-status="complete"><span class="criterion-state">Complete</span><span>Printables results and queue actions remain usable during Thingiverse failure.</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slice" data-slice-id="S09" data-status="complete" data-mode="AFK" data-dependencies="S07" data-stories="9,14,17,18,19,20,21">
+        <header class="slice-header">
+          <span class="slice-number">S09</span>
+          <div class="slice-title"><h3>Add best-effort MakerWorld search and fallback</h3><p>MakerWorld returns integrated results when allowed and a useful external path when blocked.</p></div>
+          <div class="slice-meta"><span class="status-badge">Complete</span><span class="mode-badge">Can run unattended · AFK</span><span class="dependency-badge">Needs S07</span><span class="story-badge">Stories 9, 14, 17–21</span></div>
+        </header>
+        <div class="slice-body">
+          <div class="facts">
+            <div class="fact"><strong>Blocked by</strong><p>S07.</p></div>
+            <div class="fact"><strong>Test surface</strong><p>Grouped search interface against controlled MakerWorld success and blocking responses.</p></div>
+            <div class="fact"><strong>Visible result</strong><p>MakerWorld shows models or Search on MakerWorld with the same query.</p></div>
+          </div>
+          <div>
+            <div class="build"><h4>What to build</h4><p>Make one bounded anonymous MakerWorld request, normalize model and profile links when returned, treat Cloudflare or unexpected responses as unavailable, and generate a safe external search link without browser automation or anti-bot bypass.</p></div>
+            <div class="criteria"><h4>Acceptance criteria</h4><ul>
+              <li class="criterion" data-criterion-id="S09-C01" data-status="complete"><span class="criterion-state">Complete</span><span>A successful response renders normalized MakerWorld results that retain profile links when available.</span></li>
+              <li class="criterion" data-criterion-id="S09-C02" data-status="complete"><span class="criterion-state">Complete</span><span>A blocked, malformed, or timed-out response produces only the MakerWorld unavailable state.</span></li>
+              <li class="criterion" data-criterion-id="S09-C03" data-status="complete"><span class="criterion-state">Complete</span><span>Search on MakerWorld preserves the user’s query through safe URL encoding.</span></li>
+              <li class="criterion" data-criterion-id="S09-C04" data-status="complete"><span class="criterion-state">Complete</span><span>Queued MakerWorld cards open their normal HTTPS source links without a custom application scheme.</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slice" data-slice-id="S10" data-status="complete" data-mode="AFK" data-dependencies="S08,S09" data-stories="14,15,16,17,18">
+        <header class="slice-header">
+          <span class="slice-number">S10</span>
+          <div class="slice-title"><h3>Federate all sources with independent expansion</h3><p>One search runs all connectors concurrently and expands each group without disturbing the others.</p></div>
+          <div class="slice-meta"><span class="status-badge">Complete</span><span class="mode-badge">Can run unattended · AFK</span><span class="dependency-badge">Needs S08 + S09</span><span class="story-badge">Stories 14–18</span></div>
+        </header>
+        <div class="slice-body">
+          <div class="facts">
+            <div class="fact"><strong>Blocked by</strong><p>S08 and S09.</p></div>
+            <div class="fact"><strong>Test surface</strong><p>Grouped search interface and authenticated search rendering.</p></div>
+            <div class="fact"><strong>Visible result</strong><p>Three independently loading groups share one query and separate Show more actions.</p></div>
+          </div>
+          <div>
+            <div class="build"><h4>What to build</h4><p>Run the three connectors concurrently under one request deadline, render source-specific loading, success, empty, and failure states, and carry an opaque continuation value only for the source whose Show more action was selected.</p></div>
+            <div class="criteria"><h4>Acceptance criteria</h4><ul>
+              <li class="criterion" data-criterion-id="S10-C01" data-status="complete"><span class="criterion-state">Complete</span><span>One query starts all configured sources without waiting for one source before starting another.</span></li>
+              <li class="criterion" data-criterion-id="S10-C02" data-status="complete"><span class="criterion-state">Complete</span><span>Each source renders the correct loading, success, empty, or unavailable state independently.</span></li>
+              <li class="criterion" data-criterion-id="S10-C03" data-status="complete"><span class="criterion-state">Complete</span><span>Show more adds the next results for one source without changing another source’s results.</span></li>
+              <li class="criterion" data-criterion-id="S10-C04" data-status="complete"><span class="criterion-state">Complete</span><span>Every external call has explicit connection, response, and total time limits.</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slice" data-slice-id="S11" data-status="complete" data-mode="AFK" data-dependencies="S02" data-stories="22,23">
+        <header class="slice-header">
+          <span class="slice-number">S11</span>
+          <div class="slice-title"><h3>Enrich pasted links without trusting them</h3><p>A manual link gains available title and thumbnail metadata while remaining useful on failure.</p></div>
+          <div class="slice-meta"><span class="status-badge">Complete</span><span class="mode-badge">Can run unattended · AFK</span><span class="dependency-badge">Needs S02</span><span class="story-badge">Stories 22, 23</span></div>
+        </header>
+        <div class="slice-body">
+          <div class="facts">
+            <div class="fact"><strong>Blocked by</strong><p>S02.</p></div>
+            <div class="fact"><strong>Test surface</strong><p>Safe source-link metadata interface against controlled DNS, redirects, and HTTP responses.</p></div>
+            <div class="fact"><strong>Visible result</strong><p>Known metadata improves a card, while safe fallback content still permits queueing.</p></div>
+          </div>
+          <div>
+            <div class="build"><h4>What to build</h4><p>Fetch bounded HTML metadata only after public-address validation, revalidate every redirect, normalize known source identities, escape all returned text, and preserve the original safe queue path whenever enrichment fails.</p></div>
+            <div class="criteria"><h4>Acceptance criteria</h4><ul>
+              <li class="criterion" data-criterion-id="S11-C01" data-status="complete"><span class="criterion-state">Complete</span><span>A public HTML page can supply a safe title, creator, and thumbnail when present.</span></li>
+              <li class="criterion" data-criterion-id="S11-C02" data-status="complete"><span class="criterion-state">Complete</span><span>Loopback, private, link-local, non-public DNS answers, and redirects to those destinations are rejected.</span></li>
+              <li class="criterion" data-criterion-id="S11-C03" data-status="complete"><span class="criterion-state">Complete</span><span>Time, redirect, and response-size limits stop unbounded metadata requests.</span></li>
+              <li class="criterion" data-criterion-id="S11-C04" data-status="complete"><span class="criterion-state">Complete</span><span>A valid public link still enters the queue with fallback metadata after a safe lookup failure.</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slice" data-slice-id="S12" data-status="complete" data-mode="AFK" data-dependencies="S03,S04,S06,S10,S11" data-stories="27,28,29">
+        <header class="slice-header">
+          <span class="slice-number">S12</span>
+          <div class="slice-title"><h3>Finish the installable phone experience</h3><p>The complete workflow matches the approved phone and wide-screen design and installs cleanly.</p></div>
+          <div class="slice-meta"><span class="status-badge">Complete</span><span class="mode-badge">Can run unattended · AFK</span><span class="dependency-badge">Needs S03, S04, S06, S10, S11</span><span class="story-badge">Stories 27–29</span></div>
+        </header>
+        <div class="slice-body">
+          <div class="facts">
+            <div class="fact"><strong>Blocked by</strong><p>S03, S04, S06, S10, and S11.</p></div>
+            <div class="fact"><strong>Test surface</strong><p>Narrow browser behavior seam plus progressive web application asset requests.</p></div>
+            <div class="fact"><strong>Visible result</strong><p>Print Next installs on a home screen and preserves the approved hierarchy at representative widths.</p></div>
+          </div>
+          <div>
+            <div class="build"><h4>What to build</h4><p>Add the install manifest and icons, cache only the static shell, show an honest offline state, complete responsive and focus styling, and verify the primary phone interactions and wide-screen hierarchy without adding live updates or offline writes.</p></div>
+            <div class="criteria"><h4>Acceptance criteria</h4><ul>
+              <li class="criterion" data-criterion-id="S12-C01" data-status="complete"><span class="criterion-state">Complete</span><span>Supported mobile browsers can install Print Next with its name and icon.</span></li>
+              <li class="criterion" data-criterion-id="S12-C02" data-status="complete"><span class="criterion-state">Complete</span><span>Offline use shows an unavailable state and never claims that a queue change was saved.</span></li>
+              <li class="criterion" data-criterion-id="S12-C03" data-status="complete"><span class="criterion-state">Complete</span><span>Queue, Search, and History retain the approved hierarchy at narrow and wide representative widths.</span></li>
+              <li class="criterion" data-criterion-id="S12-C04" data-status="complete"><span class="criterion-state">Complete</span><span>Normal controls have labels, visible focus, status announcements, strong contrast, and at least 42-pixel touch targets.</span></li>
+              <li class="criterion" data-criterion-id="S12-C05" data-status="complete"><span class="criterion-state">Complete</span><span>No live refresh, background synchronization, keyboard-specific reorder control, or offline mutation is introduced.</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slice" data-slice-id="S13" data-status="complete" data-mode="AFK" data-dependencies="S12" data-stories="2,3,4,27,28">
+        <header class="slice-header">
+          <span class="slice-number">S13</span>
+          <div class="slice-title"><h3>Package one durable Fly.io service</h3><p>The household can deploy one machine, one volume, and required secrets without changing application code.</p></div>
+          <div class="slice-meta"><span class="status-badge">Complete</span><span class="mode-badge">Can run unattended · AFK</span><span class="dependency-badge">Needs S12</span><span class="story-badge">Stories 2–4, 27, 28</span></div>
+        </header>
+        <div class="slice-body">
+          <div class="facts">
+            <div class="fact"><strong>Blocked by</strong><p>S12.</p></div>
+            <div class="fact"><strong>Test surface</strong><p>Built service process, health endpoint, migration startup, and restart persistence.</p></div>
+            <div class="fact"><strong>Human involvement</strong><p>None during implementation; the household performs the later Fly.io deployment.</p></div>
+          </div>
+          <div>
+            <div class="build"><h4>What to build</h4><p>Produce a minimal service image and Fly configuration for one machine with one mounted SQLite volume, explicit secret configuration, startup migrations, health checks, graceful shutdown, and a local deployment-equivalent verification path.</p></div>
+            <div class="criteria"><h4>Acceptance criteria</h4><ul>
+              <li class="criterion" data-criterion-id="S13-C01" data-status="complete"><span class="criterion-state">Complete</span><span>The service image starts without development tooling and reports healthy only after migrations succeed.</span></li>
+              <li class="criterion" data-criterion-id="S13-C02" data-status="complete"><span class="criterion-state">Complete</span><span>Queue and history data survive a process restart when the configured volume is retained.</span></li>
+              <li class="criterion" data-criterion-id="S13-C03" data-status="complete"><span class="criterion-state">Complete</span><span>Missing required household secrets fail startup clearly without printing their values.</span></li>
+              <li class="criterion" data-criterion-id="S13-C04" data-status="complete"><span class="criterion-state">Complete</span><span>A missing Thingiverse token starts the application and marks only Thingiverse unavailable.</span></li>
+              <li class="criterion" data-criterion-id="S13-C05" data-status="complete"><span class="criterion-state">Complete</span><span>The deployment configuration requests one application machine and one SQLite writer rather than replication or multiple regions.</span></li>
+            </ul></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="coverage" id="story-coverage">
+      <h2>Story coverage</h2>
+      <p>Every approved user story appears in at least one vertical slice.</p>
+      <div class="coverage-list" aria-label="Covered user stories">
+        <span>1 Access</span><span>2 Session</span><span>3 Password rotation</span><span>4 Protected actions</span><span>5 Next print</span><span>6 Queue tail</span><span>7 Touch reorder</span><span>8 Save reorder</span><span>9 Open source</span><span>10 Separate open/complete</span><span>11 Complete</span><span>12 Remove</span><span>13 Duplicate</span><span>14 Multi-source query</span><span>15 Grouping</span><span>16 Twelve + more</span><span>17 Partial failure</span><span>18 States</span><span>19 MakerWorld fallback</span><span>20 Add result</span><span>21 Profile link</span><span>22 Manual link</span><span>23 Metadata fallback</span><span>24 Newest history</span><span>25 Requeue</span><span>26 Delete</span><span>27 Refresh sync</span><span>28 Install</span><span>29 Usability</span>
+      </div>
+    </section>
+
+    <section class="verification" id="verification-summary" data-verification-owner="fact-checker">
+      <h2>Verification Summary</h2>
+      <p>Cold-checked 165 present-state, completion, execution-mode, dependency, and story-coverage claims against the current working-tree source and Git history through <code>e67d38e</code>: 165 confirmed, 0 corrected, and 0 unverifiable.</p>
+      <p>The household accepted the current single Undo control and declined extra incorrect-password and non-default-port alias tests to keep the application simple.
+      S03 is complete under that accepted removal scope, not because its code changed.
+      The Print Next source and canonical artifacts remain uncommitted.</p>
+    </section>
+  </main>
+</body>
+</html>

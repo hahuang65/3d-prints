@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Single-column search - Spec</title>
+<style>
+:root{--ink:#17211d;--muted:#52615a;--paper:#f4f3ed;--panel:#fffefa;--line:#d9ddd6;--accent:#c8f04a;--deep:#20302a;--blue:#27667b}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}h1,h2,h3,p{margin-top:0}a{color:var(--blue);text-underline-offset:3px}:focus-visible{outline:3px solid var(--blue);outline-offset:4px}.hero{background:var(--deep);color:#fffefa;padding:36px max(20px,calc((100vw - 1060px)/2))}.hero small{color:var(--accent);font-weight:800;letter-spacing:.1em;text-transform:uppercase}.hero h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.1;letter-spacing:-.05em;margin:12px 0}.hero p{max-width:770px;margin-bottom:0;color:#e1e7df}.layout{display:grid;grid-template-columns:170px minmax(0,1fr);gap:28px;max-width:1100px;margin:auto;padding:28px 20px 60px}.toc{position:sticky;top:20px;align-self:start}.toc a{display:block;padding:6px 0;text-decoration:none;font-size:.85rem}.content{min-width:0}.panel{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:24px;margin-bottom:22px}.panel h2{font-size:1.4rem;letter-spacing:-.02em}.panel h3{font-size:1.05rem;margin-bottom:8px}.panel p:last-child{margin-bottom:0}.callout{border-left:4px solid #749a0b;background:#f1f6dd;border-radius:0 10px 10px 0;padding:12px 16px;margin:18px 0}.stories{padding-left:24px}.stories li{margin-bottom:14px}.stories li::marker{font-weight:800;color:#476b35}.decision{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}.fine{font-size:.85rem;color:var(--muted)}ul{padding-left:22px}li{margin-bottom:9px}.tag{display:inline-block;background:var(--accent);color:var(--ink);padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:800}@media(max-width:750px){.layout{grid-template-columns:1fr;padding:18px 10px 40px}.toc{position:static;display:flex;flex-wrap:wrap;gap:4px 14px}.panel{padding:18px}.hero{padding:26px 18px}}
+</style>
+</head>
+<body>
+<header class="hero"><small>Print Next · Search layout</small><h1>Single-column search — Spec</h1><p>Replace source columns with one clear model list.
+Keep a MakerWorld badge, normal source links, and one Show more action.</p></header>
+<main class="layout" data-artifact-kind="spec" data-artifact-version="1">
+<nav class="toc" aria-label="Specification sections"><a href="#problem">Problem</a><a href="#solution">Solution</a><a href="#stories">User stories</a><a href="#implementation">Implementation decisions</a><a href="#testing">Testing decisions</a><a href="#out-of-scope">Out of scope</a><a href="#notes">Further notes</a></nav>
+<div class="content">
+<section class="panel" id="problem"><h2>Problem Statement</h2><p>The earlier search design gave each model source its own panel and used multiple source columns on wide screens.
+This made browsing on a phone crowded and made source organization more prominent than selecting a useful model.</p><p>The household mainly needs a model title, thumbnail, creator when available, and a quick queue action.
+MakerWorld is the useful source distinction because supported links can open in Bambu Handy.</p></section>
+<section class="panel" id="solution"><h2>Solution</h2><p>Present one mixed column of result cards on phone and wide screens.
+Remove source headings and separate source panels.
+Show a small text badge only on MakerWorld cards.</p><p>Take results from MakerWorld, Printables, and Thingiverse in turn, skipping sources without results.
+Keep each source's own relevance order.
+One Show more button appends the next available pages without changing the position of existing cards.</p><div class="callout"><strong>Approved design:</strong> the <a href="mockups.html">single-column UI mockup</a> defines the hierarchy, states, responsive behavior, and accessibility requirements.
+Queue and History remain unchanged.</div></section>
+<section class="panel" id="stories"><h2>User Stories</h2><ol class="stories">
+<li id="story-1">As a household member, I want search results in one column on my phone and computer, so that I can scan models without navigating source panels.</li>
+<li id="story-2">As a household member, I want Printables and Thingiverse cards without source labels, so that the list contains less repeated information.</li>
+<li id="story-3">As a household member, I want a MakerWorld badge on MakerWorld results, so that I can identify links that may open in Bambu Handy.</li>
+<li id="story-4">As a household member, I want each card to show a title, an available thumbnail, and an available creator name, so that I can choose a model with useful context.</li>
+<li id="story-5">As a household member, I want one query to continue searching all three model sources, so that the simpler presentation does not reduce discovery.</li>
+<li id="story-6">As a household member, I want results from each available source to appear in turn while preserving that source's order, so that the list is mixed without making a false global relevance claim.</li>
+<li id="story-7">As a household member, I want up to twelve models from each source in the first batch, so that the existing search coverage is retained.</li>
+<li id="story-8">As a household member, I want one Show more action, so that I can continue browsing without choosing a provider-specific control.</li>
+<li id="story-9">As a household member, I want additional results appended after existing cards, so that the model I am looking at does not move when more results arrive.</li>
+<li id="story-10">As a household member, I want Show more disabled while it loads and hidden when no more results are available, so that repeated taps cannot create duplicate requests or lead to invalid pages.</li>
+<li id="story-11">As a household member, I want one loading message and a clear no-matches state, so that I can understand the search without three sets of status text.</li>
+<li id="story-12">As a household member, I want successful results retained when another source fails, so that a connector failure does not prevent model selection.</li>
+<li id="story-13">As a household member, I want a compact failure message and a query-preserving MakerWorld fallback when that connector fails, so that I have a useful recovery path.</li>
+<li id="story-14">As a household member, I want a failed Show more request to keep existing results and allow a retry of the same page, so that I do not lose models or skip a page.</li>
+<li id="story-15">As a household member, I want a new query to replace the previous result list and ignore late responses from an earlier query, so that the results match the words I entered.</li>
+<li id="story-16">As a household member, I want model opening and Add to queue to remain separate actions, so that opening the original source does not change my print queue.</li>
+<li id="story-17">As a household member, I want Add to queue to retain the source link and model information and open Queue as it does today, so that the simpler list does not change print planning.</li>
+<li id="story-18">As a household member, I want the manual-link form available during empty or unavailable search, so that I can still add a model when integrated search cannot help.</li>
+<li id="story-19">As a household member, I want readable cards, visible focus, large touch targets, and short status announcements, so that I can use the search comfortably without the whole list being announced again.</li>
+<li id="story-20">As a household member, I want a submitted search URL to render the same mixed list even before browser scripting runs, so that a page load and an interactive search have consistent results.</li>
+</ol></section>
+<section class="panel" id="implementation"><h2>Implementation Decisions</h2>
+<p>Keep the architecture established by ADR-0002: one Go service, server-rendered HTML, small browser scripts, and SQLite.
+No new product module, endpoint, connector, or database schema is required.</p>
+<article class="decision" id="module-web"><h3>Accepted module: Web experience</h3><p>Own the single-column presentation, MakerWorld-only badge, mixed-result ordering, browser search state, shared pagination, and accessible status messages.</p><p>The public interfaces remain authenticated HTTP pages and forms plus the browser's Search screen.
+The existing source-response route continues returning server-rendered HTML with source-specific continuation information.
+Such information can remain in non-visible metadata; it is not a source label or a separate user-facing result group.</p><p><strong>Acceptance:</strong> the user confirmed this boundary and the HTTP/browser test interfaces after approving the mockup.</p></article>
+<article class="decision" id="decision-order"><h3>Stable mixed batches</h3><p>For each completed batch, take one model from MakerWorld, then one from Printables, then one from Thingiverse, and repeat until all returned models are used.
+Skip failed, empty, or exhausted sources.
+Never compare ranking scores between sources.</p><p>Fetch source pages concurrently within the existing time limits, then publish the completed batch in the fixed order.
+An unavailable source contributes no new cards but does not discard successful responses.
+Publish the first batch as a replacement and later batches only as additions.</p><p>Keep the existing page size of twelve per source and the existing source-offset limit.
+Do not offer a next-page request outside that limit.</p></article>
+<article class="decision" id="decision-state"><h3>Small, query-specific browser state</h3><p>Keep each source's next offset, continuation availability, and latest failure state for the current query.
+Advance its offset only after a successful response.
+Stop requesting exhausted sources.</p><p>Use one active batch at a time.
+Disable the common Show more action while it runs.
+A later query starts fresh source state, clears the old cards, and makes earlier initial-search or pagination responses ineligible to update the screen.</p><p>On a failed continuation, keep that source's offset available for the next manual Show more attempt while allowing other successful sources to advance.
+Sources that fail the initial search can be retried by submitting Search again.</p></article>
+<article class="decision" id="decision-messages"><h3>One set of visible search states</h3><p>Before a query, show the search and manual-link forms without an empty-result warning.
+During the first batch, show one Searching models message.
+During continuation, keep the current cards and announce Loading more.</p><p>If all sources return successfully with no models, show No models found.
+If any source fails but others succeed, use a compact partial-failure message and retain all successful results.
+If every source fails, show Search is unavailable rather than claiming there are no matches.</p><p>Show Search on MakerWorld only for a MakerWorld failure, with the current query encoded in the fallback link.
+Preserve this recovery path for network failures as well as errors reported by the server.</p><p>Use a short status announcement for loading, completion, and failures.
+Do not put the entire result list in a live region.</p></article>
+<article class="decision" id="decision-cards"><h3>Keep existing model actions and protection</h3><p>Cards use a normal source link and a separate Add to queue form.
+Preserve the source link, creator, thumbnail, source identity, duplicate handling, and existing successful redirect to Queue.</p><p>Only MakerWorld cards have a source badge.
+The badge is readable text and is not a second opening action.
+Missing creator information or thumbnails must not produce blank labels or broken image elements.</p><p>Keep authenticated access, anti-forgery protection, escaped external text, and existing safe-link validation.
+Do not interpolate model information into executable code or unsafe markup.</p><p>Keep source connectors and print planning unchanged.
+Their existing source identity and continuation contracts remain available behind the simpler presentation.</p></article>
+</section>
+<section class="panel" id="testing"><h2>Testing Decisions</h2>
+<p><strong>Test Web experience directly through authenticated HTTP and browser behavior.</strong>
+The existing HTTP tests and browser workflow suite are the relevant prior art.
+No separate tests of private sorting helpers, CSS selectors as an API, or shallow template plumbing are required.</p>
+<ul><li>HTTP tests check the submitted-search page and source responses: MakerWorld badge rules, preserved model actions and metadata, escaped external content, and removal of visible source headings.</li><li>Browser tests check the fixed mixed order with controlled source responses, including unequal source lengths and different response completion times.</li><li>Browser tests check a single Show more action, appended batches, exhausted-source handling, disabled loading, and retry without skipping a failed page or duplicating successful pages.</li><li>Browser tests check initial loading, no query, no matches, partial failure, total failure, and query-preserving MakerWorld fallback.</li><li>Browser tests check that late responses from older searches or older continuation requests cannot overwrite a new query.</li><li>Phone and wide-screen evidence checks one-column layout, no horizontal page overflow, visible focus, large controls, model opening, and adding a result to Queue.</li><li>Run the existing Go and browser regression suites to verify Queue, History, authentication, and source connector behavior remain unchanged.</li></ul>
+<p>Integrated search and Print planning are unchanged deep modules.
+Their existing direct service tests remain regression coverage; this feature's new assertions belong at the Web experience interfaces.</p></section>
+<section class="panel" id="out-of-scope"><h2>Out of Scope</h2><ul><li>Changes to Queue or History layouts, source labels, lifecycle actions, or duplicate identity.</li><li>A new search connector, paid search service, provider credential, or anti-automation bypass.</li><li>Global relevance scoring, filters, source statistics, infinite scrolling, or automatic refresh.</li><li>Forced Bambu Handy launching, an undocumented application URL scheme, or a guarantee of native handoff.</li><li>Accounts, sign-out, new print fields, offline search, or offline queue changes.</li><li>Database migrations, deployment topology changes, or an assistant-run production deployment.</li></ul></section>
+<section class="panel" id="notes"><h2>Further Notes</h2><p>This feature replaces the earlier approved source-grouped search presentation and per-source Show more controls.
+It does not replace the existing connector contract or the previously approved queue behavior.</p><p>The approved mockup is the visual design reference.
+Its dimensions and decoration remain directional; its one-column hierarchy, badge rule, actions, ordering, continuation, states, and accessibility behavior remain authoritative.</p><p>Bambu Handy handoff depends on the device and supported HTTPS links.
+A MakerWorld badge identifies the source rather than promising that the native application will always open.</p><p class="fine"><strong>Review status:</strong> explicitly approved in the browser review.</p></section>
+<section class="panel fine" id="verification-summary" data-verification-owner="fact-checker" style="background:var(--paper)"><h2>Verification Summary</h2>
+<p>Cold-checked 47 claim bundles: 40 confirmed against source or referenced design artifacts, 1 corrected, and 6 unverifiable. Enumeration: 20 story contracts, 6 implementation blocks, 9 testing contracts, 5 naming/path references, 1 earlier-layout description, 4 approval records, 1 device-handoff claim, and 1 unchanged-baseline claim. This section is excluded; totals retain the correction record on clean repeat checks.</p>
+<p><strong>Correction record:</strong> the Problem Statement now describes the earlier design, not the current Search screen, and locates its multiple source columns on wide screens. Evidence: the earlier <code>20261010-1837-print-queue/mockups.html:126,280,520–551</code>; current <code>print-next/ui/page.html:7</code> and <code>print-next/ui/style.css:61</code>.</p>
+<p><strong>Confirmed scope:</strong> all twenty stories have corresponding implementation contracts. Web experience remains an architectural boundary, not a new Go package. <code>Search.Groups</code>, <code>Search.Source</code>, <code>Group</code>, <code>Page</code>, and <code>/search/source</code> support the HTML/browser interfaces. Page size is 12, source timeout is 8 seconds, and the maximum requested offset is 1200. Source and test assertions establish implementation and coverage, not successful test execution.</p>
+<p><strong>Limitations:</strong> mockup approval, module/interface acceptance, Spec browser approval, and earlier design/queue approval are recorded assertions without independent approval evidence here. Native Bambu Handy handoff remains device-dependent and unverified. Claims that endpoints, connectors, schema, Queue, History, and deployment are unchanged lack a committed application baseline: HEAD is <code>e67d38e3d2427dfa5283088a7875b8878b2c054e</code>, and the application and these artifacts are untracked. No commit provenance, test execution, hardware verification, or deployment is established by this check. Approved intent is preserved.</p>
+</section>
+</div>
+</main>
+</body>
+</html>

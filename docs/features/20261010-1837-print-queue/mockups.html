@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Print Next - UI Mockup</title>
+  <style>
+    :root {
+      --ink: #16201d;
+      --muted: #64706b;
+      --paper: #f4f3ed;
+      --panel: #fffefa;
+      --line: #d9ddd6;
+      --accent: #c8f04a;
+      --accent-dark: #26330a;
+      --orange: #f47a45;
+      --blue: #27667b;
+      --danger: #a83f32;
+      --shadow: 0 16px 45px rgba(28, 39, 35, .10);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    button, input { font: inherit; }
+    button, a, input { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid #156c89;
+      outline-offset: 3px;
+    }
+    button { cursor: pointer; }
+    .page-header {
+      padding: 42px clamp(20px, 5vw, 72px) 28px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #44604e;
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 850px;
+      margin-bottom: 10px;
+      font-size: clamp(2rem, 5vw, 4.5rem);
+      line-height: .98;
+      letter-spacing: -.055em;
+    }
+    .lede { max-width: 760px; margin-bottom: 0; color: var(--muted); font-size: 1.05rem; }
+    .review-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+      gap: 28px;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 34px clamp(16px, 4vw, 64px) 72px;
+      align-items: start;
+    }
+    .main-column { min-width: 0; }
+    .review-sidebar { position: sticky; top: 18px; display: grid; gap: 16px; }
+    .review-card, .mockup-stage, .state-gallery {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+    .review-card { padding: 20px; }
+    .review-card h2 { margin-bottom: 10px; font-size: 1rem; }
+    .review-card p, .review-card li { color: var(--muted); font-size: .88rem; }
+    .review-card ul { margin: 0; padding-left: 18px; }
+    .recommendation {
+      border-color: #9daf65;
+      background: #f8fbe9;
+    }
+    .recommendation strong { color: var(--accent-dark); }
+    .legend { display: grid; gap: 10px; }
+    .legend span { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .84rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; background: var(--blue); }
+    .dot.directional { background: #bbb8aa; }
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .stage-toolbar h2 { margin: 0; font-size: 1.1rem; }
+    .segmented { display: inline-flex; padding: 4px; border-radius: 12px; background: #e5e7df; }
+    .segmented button {
+      border: 0;
+      border-radius: 9px;
+      padding: 7px 11px;
+      color: var(--muted);
+      background: transparent;
+      font-size: .82rem;
+      font-weight: 750;
+    }
+    .segmented button[aria-pressed="true"] { color: var(--ink); background: white; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .mockup-stage { padding: clamp(12px, 2vw, 24px); overflow: hidden; }
+    .app-preview {
+      position: relative;
+      width: 100%;
+      min-height: 760px;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid #c7cbc5;
+      border-radius: 24px;
+      background: #f7f7f2;
+      transition: max-width .25s ease;
+    }
+    .app-preview.preview-mobile { max-width: 390px; }
+    .preview-mobile .app-header { padding-inline: 14px; }
+    .preview-mobile .refresh-label { display: none; }
+    .preview-mobile .header-action { width: 42px; padding-inline: 0; }
+    .preview-mobile .source-sections { grid-template-columns: 1fr; }
+    .preview-mobile .queue-card { grid-template-columns: 28px 66px minmax(0, 1fr) auto; gap: 9px; }
+    .preview-mobile .queue-card .thumb { width: 66px; height: 66px; }
+    .preview-mobile .reorder-mode .queue-card { grid-template-columns: 28px 58px minmax(0, 1fr) 44px; }
+    .preview-mobile .reorder-mode .queue-card .thumb { width: 58px; height: 58px; }
+    .preview-mobile .item-copy p { display: none; }
+    .preview-mobile .history-card { grid-template-columns: 52px minmax(0, 1fr); }
+    .preview-mobile .history-card .thumb { width: 52px; height: 52px; }
+    .preview-mobile .history-actions { grid-column: 1 / -1; }
+    .preview-mobile .history-actions button { flex: 1; }
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 72px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 254, 250, .96);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 2px solid var(--ink);
+      border-radius: 11px;
+      background: var(--accent);
+      font-weight: 900;
+      transform: rotate(-3deg);
+    }
+    .brand strong { display: block; font-size: 1rem; line-height: 1.1; }
+    .brand small { display: block; color: var(--muted); font-size: .68rem; }
+    .header-action {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 12px;
+      color: var(--muted);
+      background: white;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .app-body { padding: 22px 22px 94px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .view-heading { display: flex; justify-content: space-between; gap: 16px; align-items: end; margin-bottom: 18px; }
+    .view-heading h2 { margin-bottom: 3px; font-size: clamp(1.45rem, 3vw, 2.1rem); letter-spacing: -.035em; }
+    .view-heading p { margin: 0; color: var(--muted); font-size: .84rem; }
+    .count { color: #4c5f55; font-variant-numeric: tabular-nums; }
+    .primary, .secondary, .danger, .text-button {
+      min-height: 42px;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: .84rem;
+      font-weight: 800;
+    }
+    .primary { border: 1px solid var(--ink); color: var(--ink); background: var(--accent); box-shadow: 2px 2px 0 var(--ink); }
+    .primary:active { transform: translate(2px, 2px); box-shadow: none; }
+    .secondary { border: 1px solid var(--line); color: var(--ink); background: white; }
+    .danger { border: 1px solid #dfb7b0; color: var(--danger); background: #fff5f2; }
+    .text-button { min-height: 34px; border: 0; padding: 5px 8px; color: var(--blue); background: transparent; }
+    button:disabled { cursor: default; opacity: .5; box-shadow: none; }
+    .queue-list { display: grid; gap: 12px; }
+    .queue-card {
+      display: grid;
+      grid-template-columns: 32px 84px minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      min-height: 112px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 4px 14px rgba(30,40,36,.05);
+      touch-action: pan-y;
+    }
+    .queue-card.openable { cursor: pointer; }
+    .queue-card.openable:hover { border-color: #9da79e; transform: translateY(-1px); }
+    .position {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 50%;
+      color: #3e4c46;
+      background: #eceee7;
+      font-size: .76rem;
+      font-weight: 900;
+    }
+    .thumb {
+      display: grid;
+      width: 84px;
+      height: 84px;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #e7e9e3;
+    }
+    .thumb svg { width: 100%; height: 100%; }
+    .item-copy { min-width: 0; }
+    .source-label { color: var(--muted); font-size: .69rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .item-copy h3 { margin: 3px 0 6px; overflow: hidden; font-size: .98rem; text-overflow: ellipsis; white-space: nowrap; }
+    .item-copy p { margin: 0; color: var(--muted); font-size: .76rem; }
+    .card-actions { display: grid; justify-items: end; gap: 7px; }
+    .complete-control { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #b9c1ba; border-radius: 12px; background: white; }
+    .complete-control:hover { border-color: #75943e; background: #f3f9df; }
+    .remove-link { border: 0; color: var(--muted); background: transparent; font-size: .7rem; text-decoration: underline; }
+    .drag-handle {
+      display: none;
+      width: 44px;
+      height: 64px;
+      border: 1px solid #bac1b9;
+      border-radius: 12px;
+      color: #4f5a55;
+      background: #f0f1eb;
+      font-size: 1.3rem;
+      touch-action: none;
+      cursor: grab;
+    }
+    .reorder-mode .queue-card { grid-template-columns: 32px 84px minmax(0, 1fr) 44px; touch-action: none; }
+    .reorder-mode .card-actions { display: none; }
+    .reorder-mode .drag-handle { display: block; }
+    .reorder-mode .queue-card.openable { cursor: default; }
+    .queue-card.dragging { opacity: .62; border: 2px solid var(--blue); box-shadow: 0 16px 30px rgba(39,102,123,.22); }
+    .mode-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border: 1px solid #a8b97c;
+      border-radius: 14px;
+      background: #f2f8d9;
+    }
+    .mode-banner strong { display: block; font-size: .9rem; }
+    .mode-banner span { color: #5b6656; font-size: .75rem; }
+    .reorder-mode .mode-banner { display: flex; }
+    .reorder-mode #reorderButton { display: none; }
+    .empty-hint { margin: 18px 0 0; color: var(--muted); font-size: .75rem; text-align: center; }
+    .search-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-bottom: 13px; }
+    .field {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid #b9c0ba;
+      border-radius: 13px;
+      padding: 10px 13px;
+      color: var(--ink);
+      background: white;
+    }
+    .field::placeholder { color: #8b928e; }
+    details.manual-add { margin-bottom: 21px; border-bottom: 1px solid var(--line); padding-bottom: 17px; }
+    details.manual-add summary { width: fit-content; color: var(--blue); cursor: pointer; font-size: .8rem; font-weight: 750; }
+    .manual-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 11px; }
+    .source-sections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .source-section { min-width: 0; }
+    .source-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .source-heading h3 { margin: 0; font-size: .9rem; }
+    .source-status { display: inline-flex; align-items: center; gap: 5px; color: #4e6a5b; font-size: .66rem; font-weight: 800; }
+    .source-status::before { width: 7px; height: 7px; border-radius: 50%; background: #67a240; content: ""; }
+    .result-stack { display: grid; gap: 9px; }
+    .result-card { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .result-image { height: 128px; background: #e4e8e1; }
+    .result-image svg { width: 100%; height: 100%; }
+    .result-copy { padding: 11px; }
+    .result-copy h4 { min-height: 2.5em; margin: 0 0 4px; font-size: .83rem; line-height: 1.25; }
+    .result-copy p { margin: 0 0 10px; color: var(--muted); font-size: .7rem; }
+    .result-copy button { width: 100%; }
+    .show-more { width: 100%; margin-top: 8px; }
+    .source-error {
+      min-height: 218px;
+      padding: 18px 14px;
+      border: 1px dashed #d49f91;
+      border-radius: 14px;
+      color: #78544b;
+      background: #fff6f2;
+      text-align: center;
+    }
+    .source-error strong { display: block; margin: 7px 0; color: #713e32; }
+    .source-error p { font-size: .73rem; }
+    .history-list { display: grid; gap: 10px; }
+    .history-card { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .history-card .thumb { width: 64px; height: 64px; }
+    .history-card h3 { margin: 0 0 3px; font-size: .9rem; }
+    .history-card p { margin: 0; color: var(--muted); font-size: .71rem; }
+    .history-actions { display: flex; gap: 7px; }
+    .history-actions button { min-height: 36px; padding: 7px 10px; }
+    .bottom-nav {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--line);
+      background: rgba(255,254,250,.97);
+      backdrop-filter: blur(10px);
+    }
+    .nav-button {
+      min-height: 68px;
+      border: 0;
+      color: var(--muted);
+      background: transparent;
+      font-size: .7rem;
+      font-weight: 800;
+    }
+    .nav-button span { display: block; margin-bottom: 2px; font-size: 1.15rem; }
+    .nav-button.active { color: var(--ink); background: #f1f6dd; }
+    .toast {
+      position: absolute;
+      right: 18px;
+      bottom: 86px;
+      left: 18px;
+      z-index: 8;
+      display: none;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 13px;
+      color: white;
+      background: #1f2d28;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+      font-size: .78rem;
+    }
+    .toast.show { display: flex; }
+    .toast button { border: 0; color: var(--accent); background: transparent; font-weight: 850; }
+    dialog { width: min(90vw, 390px); border: 0; border-radius: 18px; padding: 0; box-shadow: 0 24px 80px rgba(0,0,0,.28); }
+    dialog::backdrop { background: rgba(20,28,25,.62); }
+    .dialog-body { padding: 22px; }
+    .dialog-body h3 { margin-bottom: 8px; }
+    .dialog-body p { color: var(--muted); font-size: .85rem; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+    .state-gallery { margin-top: 28px; padding: 24px; }
+    .state-gallery > h2 { margin-bottom: 6px; }
+    .state-gallery > p { color: var(--muted); font-size: .9rem; }
+    .state-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .state-card { min-height: 170px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fafaf6; }
+    .state-card .tag { display: inline-block; margin-bottom: 12px; border-radius: 999px; padding: 4px 8px; color: #405148; background: #e8ebe5; font-size: .64rem; font-weight: 850; text-transform: uppercase; }
+    .state-card h3 { margin-bottom: 7px; font-size: .95rem; }
+    .state-card p { color: var(--muted); font-size: .76rem; }
+    .skeleton { height: 12px; margin: 8px 0; overflow: hidden; border-radius: 8px; background: #e0e3dc; }
+    .skeleton.short { width: 64%; }
+    .empty-illustration { font-size: 2rem; }
+    .login-mini { display: grid; gap: 8px; }
+    .login-mini input { min-height: 38px; }
+    .status-line { min-height: 22px; color: #41654d; font-size: .75rem; font-weight: 750; }
+    .specification { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .specification .review-card { box-shadow: none; }
+    .decision-record { grid-column: 1 / -1; }
+    .decision-row { display: grid; grid-template-columns: 160px 1fr; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .decision-row strong { font-size: .8rem; }
+    .decision-row p { margin: 0; }
+    @media (min-width: 760px) {
+      .app-preview:not(.preview-mobile) .app-body { padding: 28px 30px 34px 146px; }
+      .app-preview:not(.preview-mobile) .bottom-nav {
+        top: 72px;
+        right: auto;
+        bottom: 0;
+        width: 116px;
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(3, 74px);
+        align-content: start;
+        border-top: 0;
+        border-right: 1px solid var(--line);
+      }
+      .app-preview:not(.preview-mobile) .toast { left: 146px; }
+    }
+    @media (max-width: 1100px) {
+      .review-layout { grid-template-columns: 1fr; }
+      .review-sidebar { position: static; grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 700px) {
+      .page-header { padding-top: 28px; }
+      .review-layout { padding-inline: 10px; }
+      .review-sidebar, .specification, .state-grid { grid-template-columns: 1fr; }
+      .stage-toolbar { align-items: flex-start; flex-direction: column; }
+      .source-sections { grid-template-columns: 1fr; }
+      .queue-card { grid-template-columns: 28px 66px minmax(0, 1fr) auto; gap: 9px; }
+      .queue-card .thumb { width: 66px; height: 66px; }
+      .reorder-mode .queue-card { grid-template-columns: 28px 58px minmax(0, 1fr) 44px; }
+      .reorder-mode .queue-card .thumb { width: 58px; height: 58px; }
+      .item-copy p { display: none; }
+      .history-card { grid-template-columns: 52px minmax(0, 1fr); }
+      .history-card .thumb { width: 52px; height: 52px; }
+      .history-actions { grid-column: 1 / -1; }
+      .history-actions button { flex: 1; }
+      .decision-row { grid-template-columns: 1fr; gap: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <p class="eyebrow">Recommended design · ready for approval</p>
+    <h1>Print Next — UI Mockup</h1>
+    <p class="lede">A touch-first family queue that keeps model discovery, print priority, and completed prints in three focused views.</p>
+  </header>
+
+  <main class="review-layout" data-artifact-kind="mockup" data-artifact-version="1">
+    <div class="main-column">
+      <div class="stage-toolbar">
+        <h2 id="interactive-preview">Interactive preview</h2>
+        <div class="segmented" aria-label="Preview width">
+          <button type="button" id="mobilePreview" aria-pressed="true">Phone</button>
+          <button type="button" id="widePreview" aria-pressed="false">Wide screen</button>
+        </div>
+      </div>
+
+      <section class="mockup-stage" aria-labelledby="interactive-preview">
+        <div class="app-preview preview-mobile" id="appPreview">
+          <header class="app-header">
+            <div class="brand">
+              <span class="brand-mark" aria-hidden="true">N</span>
+              <span><strong>Print Next</strong><small>Huang family queue</small></span>
+            </div>
+            <button class="header-action" type="button" id="refreshButton" aria-label="Refresh queue"><span aria-hidden="true">↻</span><span class="refresh-label"> Refresh</span></button>
+          </header>
+
+          <div class="app-body">
+            <section class="view active" id="queueView" aria-labelledby="queueHeading">
+              <div class="view-heading">
+                <div>
+                  <h2 id="queueHeading">Print queue</h2>
+                  <p><span class="count" id="queueCount">3 prints</span> · first item prints next</p>
+                </div>
+                <button class="secondary" type="button" id="reorderButton">Reorder</button>
+              </div>
+
+              <div class="mode-banner" role="status">
+                <div><strong>Reorder mode</strong><span>Hold a handle and drag an item.</span></div>
+                <button class="primary" type="button" id="doneReorder">Done</button>
+              </div>
+
+              <div class="queue-list" id="queueList">
+                <article class="queue-card openable" data-title="Gridfinity desk bin" tabindex="0">
+                  <span class="position">1</span>
+                  <div class="thumb" aria-hidden="true">
+                    <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#d8e9df"/><path d="M18 31h64l-7 48H25z" fill="#3f806b"/><path d="M26 22h48v14H26z" fill="#89bda8"/><path d="M31 43h38M29 55h42M28 67h44" stroke="#d8e9df" stroke-width="4"/></svg>
+                  </div>
+                  <div class="item-copy"><span class="source-label">MakerWorld · print profile</span><h3>Gridfinity desk bin</h3><p>by LayerLab · opens in MakerWorld</p></div>
+                  <div class="card-actions">
+                    <button class="complete-control" type="button" aria-label="Mark Gridfinity desk bin complete">✓</button>
+                    <button class="remove-link" type="button">Remove</button>
+                  </div>
+                  <button class="drag-handle" type="button" aria-label="Drag Gridfinity desk bin">⠿</button>
+                </article>
+
+                <article class="queue-card openable" data-title="Honeycomb cable clips" tabindex="0">
+                  <span class="position">2</span>
+                  <div class="thumb" aria-hidden="true">
+                    <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#f4e4d7"/><g fill="none" stroke="#dc7149" stroke-width="6"><path d="M27 25l16-9 16 9v18l-16 9-16-9z"/><path d="M49 57l14-8 14 8v16l-14 8-14-8z"/></g></svg>
+                  </div>
+                  <div class="item-copy"><span class="source-label">Printables · model</span><h3>Honeycomb cable clips</h3><p>by nikos · opens source page</p></div>
+                  <div class="card-actions">
+                    <button class="complete-control" type="button" aria-label="Mark Honeycomb cable clips complete">✓</button>
+                    <button class="remove-link" type="button">Remove</button>
+                  </div>
+                  <button class="drag-handle" type="button" aria-label="Drag Honeycomb cable clips">⠿</button>
+                </article>
+
+                <article class="queue-card openable" data-title="Flexi woodland dragon" tabindex="0">
+                  <span class="position">3</span>
+                  <div class="thumb" aria-hidden="true">
+                    <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#e4e1f0"/><path d="M16 67c16-31 30-38 48-19 9 10 9-8 19-19-2 23-3 44-25 49-18 4-24-18-42-11z" fill="#7163a8"/><circle cx="62" cy="47" r="3" fill="#fff"/></svg>
+                  </div>
+                  <div class="item-copy"><span class="source-label">Thingiverse · model</span><h3>Flexi woodland dragon</h3><p>by 3D_Geoff · opens source page</p></div>
+                  <div class="card-actions">
+                    <button class="complete-control" type="button" aria-label="Mark Flexi woodland dragon complete">✓</button>
+                    <button class="remove-link" type="button">Remove</button>
+                  </div>
+                  <button class="drag-handle" type="button" aria-label="Drag Flexi woodland dragon">⠿</button>
+                </article>
+              </div>
+              <p class="empty-hint">New and requeued models join at the end.</p>
+            </section>
+
+            <section class="view" id="searchView" aria-labelledby="searchHeading">
+              <div class="view-heading">
+                <div><h2 id="searchHeading">Find a model</h2><p>One query, grouped by model source.</p></div>
+              </div>
+              <form class="search-form" id="searchForm">
+                <label style="position:absolute;left:-9999px" for="searchInput">Search model sources</label>
+                <input class="field" id="searchInput" value="cable clip" autocomplete="off">
+                <button class="primary" type="submit">Search</button>
+              </form>
+              <details class="manual-add">
+                <summary>Add a model link instead</summary>
+                <div class="manual-row">
+                  <input class="field" id="modelUrl" type="url" placeholder="https://makerworld.com/…" aria-label="Model source link">
+                  <button class="secondary" type="button" id="addUrlButton">Add</button>
+                </div>
+              </details>
+
+              <div class="source-sections" id="sourceSections" aria-live="polite">
+                <section class="source-section" aria-labelledby="makerworldHeading">
+                  <div class="source-heading"><h3 id="makerworldHeading">MakerWorld</h3><span class="source-status">Available</span></div>
+                  <div class="result-stack">
+                    <article class="result-card">
+                      <div class="result-image" aria-hidden="true"><svg viewBox="0 0 180 100" preserveAspectRatio="none"><rect width="180" height="100" fill="#e1eee7"/><g fill="#4e917b"><path d="M25 72h38l-4-34H29z"/><path d="M73 72h38l-4-34H77z"/><path d="M121 72h38l-4-34h-30z"/></g><g fill="#acd0c1"><rect x="30" y="30" width="28" height="12"/><rect x="78" y="30" width="28" height="12"/><rect x="126" y="30" width="28" height="12"/></g></svg></div>
+                      <div class="result-copy"><h4>Parametric cable clip set</h4><p>LayerSmith</p><button class="primary add-result" type="button">Add to queue</button></div>
+                    </article>
+                  </div>
+                  <button class="secondary show-more" type="button">Show more</button>
+                </section>
+
+                <section class="source-section" aria-labelledby="printablesHeading">
+                  <div class="source-heading"><h3 id="printablesHeading">Printables</h3><span class="source-status">Available</span></div>
+                  <div class="result-stack">
+                    <article class="result-card">
+                      <div class="result-image" aria-hidden="true"><svg viewBox="0 0 180 100" preserveAspectRatio="none"><rect width="180" height="100" fill="#f4e4d7"/><g fill="none" stroke="#dd744b" stroke-width="7"><path d="M48 28l20-11 20 11v23L68 62 48 51z"/><path d="M89 49l20-11 20 11v23l-20 11-20-11z"/></g></svg></div>
+                      <div class="result-copy"><h4>Honeycomb cable clips</h4><p>nikos</p><button class="secondary" type="button" disabled>Already queued</button></div>
+                    </article>
+                  </div>
+                  <button class="secondary show-more" type="button">Show more</button>
+                </section>
+
+                <section class="source-section" aria-labelledby="thingiverseHeading">
+                  <div class="source-heading"><h3 id="thingiverseHeading">Thingiverse</h3><span class="source-status">Available</span></div>
+                  <div class="result-stack">
+                    <article class="result-card">
+                      <div class="result-image" aria-hidden="true"><svg viewBox="0 0 180 100" preserveAspectRatio="none"><rect width="180" height="100" fill="#dbe8ee"/><path d="M32 66c22-31 44-31 66 0M83 66c22-31 44-31 66 0" fill="none" stroke="#39748e" stroke-width="12" stroke-linecap="round"/><circle cx="66" cy="66" r="9" fill="#39748e"/><circle cx="117" cy="66" r="9" fill="#39748e"/></svg></div>
+                      <div class="result-copy"><h4>Snap-fit wire organizer</h4><p>fixitfred</p><button class="primary add-result" type="button">Add to queue</button></div>
+                    </article>
+                  </div>
+                  <button class="secondary show-more" type="button">Show more</button>
+                </section>
+              </div>
+            </section>
+
+            <section class="view" id="historyView" aria-labelledby="historyHeading">
+              <div class="view-heading"><div><h2 id="historyHeading">Print history</h2><p>Newest completed print first.</p></div></div>
+              <div class="history-list">
+                <article class="history-card">
+                  <div class="thumb" aria-hidden="true"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#eee3cf"/><path d="M24 69h52V41L50 23 24 41z" fill="#bc8c42"/><rect x="42" y="52" width="16" height="17" fill="#eee3cf"/></svg></div>
+                  <div><h3>Minimal bird house</h3><p>MakerWorld · completed 8 Oct</p></div>
+                  <div class="history-actions"><button class="secondary requeue-button" type="button">Requeue</button><button class="danger delete-button" type="button" data-title="Minimal bird house">Delete</button></div>
+                </article>
+                <article class="history-card">
+                  <div class="thumb" aria-hidden="true"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#e2e8ef"/><path d="M30 25h40v50H30z" fill="#6483a4"/><path d="M38 33h24v34H38z" fill="#e2e8ef"/></svg></div>
+                  <div><h3>AA battery dispenser</h3><p>Printables · completed 2 Oct</p></div>
+                  <div class="history-actions"><button class="secondary requeue-button" type="button">Requeue</button><button class="danger delete-button" type="button" data-title="AA battery dispenser">Delete</button></div>
+                </article>
+              </div>
+            </section>
+          </div>
+
+          <nav class="bottom-nav" aria-label="Primary navigation">
+            <button class="nav-button active" type="button" data-view="queueView"><span aria-hidden="true">▤</span>Queue</button>
+            <button class="nav-button" type="button" data-view="searchView"><span aria-hidden="true">⌕</span>Search</button>
+            <button class="nav-button" type="button" data-view="historyView"><span aria-hidden="true">✓</span>History</button>
+          </nav>
+
+          <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMessage">Saved.</span><button type="button" id="undoToast">Undo</button></div>
+        </div>
+      </section>
+
+      <section class="state-gallery" id="important-states">
+        <h2>Important states</h2>
+        <p>These compact examples specify behavior that is not always visible in the main preview.</p>
+        <div class="state-grid">
+          <article class="state-card"><span class="tag">Loading</span><h3>Each source loads independently</h3><div class="skeleton"></div><div class="skeleton short"></div><p>The queue remains usable while search connectors respond.</p></article>
+          <article class="state-card"><span class="tag">Source error</span><h3>MakerWorld is unavailable</h3><p>Other source results remain visible.</p><button class="secondary" type="button">Search on MakerWorld ↗</button></article>
+          <article class="state-card"><span class="tag">Empty</span><div class="empty-illustration" aria-hidden="true">⌕</div><h3>No models found</h3><p>Try fewer words or add a model link directly.</p></article>
+          <article class="state-card"><span class="tag">Success</span><h3>Added to the end</h3><p>“Parametric cable clip set” is now number 4 in the print queue.</p><div class="status-line">✓ Queue updated</div></article>
+          <article class="state-card"><span class="tag">Duplicate</span><h3>Already in the queue</h3><p>The existing entry is highlighted instead of creating another active copy.</p><button class="secondary" type="button" disabled>Already queued</button></article>
+          <article class="state-card"><span class="tag">Access required</span><h3>Family password</h3><div class="login-mini"><input class="field" type="password" value="shared-password" aria-label="Family password"><button class="primary" type="button">Unlock Print Next</button></div></article>
+        </div>
+      </section>
+
+      <section class="specification" aria-label="Design guidance">
+        <article class="review-card" id="authoritative-intent">
+          <h2>Authoritative intent</h2>
+          <ul>
+            <li>Queue, Search, and History are the three primary surfaces.</li>
+            <li>The first queue entry is visibly the next print.</li>
+            <li>Normal queue cards open their source links.</li>
+            <li>Reorder mode uses large touch drag handles and ends through Done.</li>
+            <li>Search results are grouped by source with independent loading and failure states.</li>
+            <li>Completing, requeuing, removing, and deleting remain distinct actions.</li>
+            <li>Phone and wide layouts preserve the same information hierarchy.</li>
+          </ul>
+        </article>
+        <article class="review-card" id="directional-style">
+          <h2>Directional details</h2>
+          <ul>
+            <li>Exact colors, spacing, type sizes, illustrations, and shadows can change during implementation.</li>
+            <li>Representative model names and images are sample content.</li>
+            <li>The desktop side navigation can become another compact navigation treatment if the hierarchy stays intact.</li>
+          </ul>
+        </article>
+        <article class="review-card" id="accessibility-behavior">
+          <h2>Accessibility behavior</h2>
+          <ul>
+            <li>Views use headings, forms use labels, and navigation exposes its selected state.</li>
+            <li>Focus indicators remain visible and normal controls follow document order.</li>
+            <li>Queue and search changes announce concise status messages.</li>
+            <li>Text and controls maintain strong contrast and touch targets are at least 42 pixels.</li>
+            <li>Per the agreed simple mobile scope, priority reordering has no keyboard-specific controls.</li>
+          </ul>
+        </article>
+        <article class="review-card" id="affected-surfaces">
+          <h2>Affected surfaces and goals</h2>
+          <ul>
+            <li><strong>Family access:</strong> unlock one shared household queue.</li>
+            <li><strong>Print queue:</strong> see what prints next, reorder it, open a model, or complete it.</li>
+            <li><strong>Integrated search:</strong> discover and queue models across three sources.</li>
+            <li><strong>Print history:</strong> requeue a prior print or permanently delete its record.</li>
+          </ul>
+        </article>
+        <article class="review-card decision-record" id="design-decision">
+          <h2>Design decision</h2>
+          <div class="decision-row"><strong>Selected design</strong><p>One touch-first application with Queue, Search, and History views, plus a temporary Reorder mode.</p></div>
+          <div class="decision-row"><strong>Rationale</strong><p>The design puts the next print first, keeps source discovery separate from queue management, and contains drag behavior in an explicit mode so normal mobile scrolling and link opening remain predictable.</p></div>
+          <div class="decision-row"><strong>Rejected alternatives</strong><p>None. The design interview resolved the information hierarchy and interaction model without an open visual fork.</p></div>
+        </article>
+      </section>
+    </div>
+
+    <aside class="review-sidebar" aria-label="Review guidance">
+      <section class="review-card recommendation">
+        <h2>Why this is recommended</h2>
+        <p><strong>The interface stays intentionally small.</strong></p>
+        <p>Three views match the household’s three jobs: choose the next print, find a model, and reuse a completed print.</p>
+      </section>
+      <section class="review-card">
+        <h2>How to review</h2>
+        <p>Try the phone and wide previews, switch views, enter Reorder mode, add a search result, complete an item, and open History.</p>
+        <p>Annotate anything that should change, or approve the mockup when the interaction and hierarchy are right.</p>
+      </section>
+      <section class="review-card legend">
+        <h2>Design status</h2>
+        <span><i class="dot"></i> Authoritative: hierarchy and behavior</span>
+        <span><i class="dot directional"></i> Directional: visual styling</span>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="deleteDialog" aria-labelledby="deleteTitle">
+    <div class="dialog-body">
+      <h3 id="deleteTitle">Permanently delete this print?</h3>
+      <p id="deleteMessage">This removes the completed record and cannot be undone.</p>
+      <div class="dialog-actions"><button class="secondary" type="button" id="cancelDelete">Cancel</button><button class="danger" type="button" id="confirmDelete">Delete permanently</button></div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const preview = document.getElementById('appPreview');
+      const mobileButton = document.getElementById('mobilePreview');
+      const wideButton = document.getElementById('widePreview');
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      const queueList = document.getElementById('queueList');
+      const queueView = document.getElementById('queueView');
+      const deleteDialog = document.getElementById('deleteDialog');
+      let toastTimer;
+      let draggedCard = null;
+
+      function showToast(message, canUndo = false) {
+        toastMessage.textContent = message;
+        document.getElementById('undoToast').hidden = !canUndo;
+        toast.classList.add('show');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove('show'), 3800);
+      }
+
+      function setWidth(isMobile) {
+        preview.classList.toggle('preview-mobile', isMobile);
+        mobileButton.setAttribute('aria-pressed', String(isMobile));
+        wideButton.setAttribute('aria-pressed', String(!isMobile));
+      }
+      mobileButton.addEventListener('click', () => setWidth(true));
+      wideButton.addEventListener('click', () => setWidth(false));
+
+      document.querySelectorAll('.nav-button').forEach((button) => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.nav-button').forEach((item) => item.classList.remove('active'));
+          document.querySelectorAll('.view').forEach((view) => view.classList.remove('active'));
+          button.classList.add('active');
+          document.getElementById(button.dataset.view).classList.add('active');
+        });
+      });
+
+      document.getElementById('refreshButton').addEventListener('click', () => showToast('Queue refreshed.'));
+      document.getElementById('reorderButton').addEventListener('click', () => queueView.classList.add('reorder-mode'));
+      document.getElementById('doneReorder').addEventListener('click', () => {
+        queueView.classList.remove('reorder-mode');
+        showToast('Priority order saved.');
+      });
+
+      function updatePositions() {
+        [...queueList.querySelectorAll('.queue-card')].forEach((card, index) => {
+          card.querySelector('.position').textContent = String(index + 1);
+        });
+        document.getElementById('queueCount').textContent = `${queueList.children.length} ${queueList.children.length === 1 ? 'print' : 'prints'}`;
+      }
+
+      queueList.addEventListener('click', (event) => {
+        const card = event.target.closest('.queue-card');
+        if (!card || queueView.classList.contains('reorder-mode')) return;
+        if (event.target.closest('.complete-control')) {
+          card.remove();
+          updatePositions();
+          showToast(`${card.dataset.title} moved to print history.`, true);
+          return;
+        }
+        if (event.target.closest('.remove-link')) {
+          card.remove();
+          updatePositions();
+          showToast(`${card.dataset.title} removed from the queue.`, true);
+          return;
+        }
+        showToast(`Opening ${card.dataset.title} at its source…`);
+      });
+
+      queueList.addEventListener('keydown', (event) => {
+        if ((event.key === 'Enter' || event.key === ' ') && event.target.classList.contains('queue-card') && !queueView.classList.contains('reorder-mode')) {
+          event.preventDefault();
+          showToast(`Opening ${event.target.dataset.title} at its source…`);
+        }
+      });
+
+      queueList.querySelectorAll('.drag-handle').forEach((handle) => {
+        handle.addEventListener('pointerdown', (event) => {
+          if (!queueView.classList.contains('reorder-mode')) return;
+          event.preventDefault();
+          draggedCard = handle.closest('.queue-card');
+          draggedCard.classList.add('dragging');
+          handle.setPointerCapture(event.pointerId);
+        });
+        handle.addEventListener('pointermove', (event) => {
+          if (!draggedCard) return;
+          const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.queue-card');
+          if (!target || target === draggedCard || target.parentElement !== queueList) return;
+          const targetBox = target.getBoundingClientRect();
+          queueList.insertBefore(draggedCard, event.clientY < targetBox.top + targetBox.height / 2 ? target : target.nextSibling);
+          updatePositions();
+        });
+        const finishDrag = () => {
+          if (!draggedCard) return;
+          draggedCard.classList.remove('dragging');
+          draggedCard = null;
+        };
+        handle.addEventListener('pointerup', finishDrag);
+        handle.addEventListener('pointercancel', finishDrag);
+      });
+
+      document.getElementById('searchForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        showToast(`Search updated for “${document.getElementById('searchInput').value.trim() || 'all models'}”.`);
+      });
+      document.querySelectorAll('.add-result').forEach((button) => {
+        button.addEventListener('click', () => {
+          button.textContent = 'Added to queue';
+          button.disabled = true;
+          showToast('Added to the end of the print queue.');
+        });
+      });
+      document.getElementById('addUrlButton').addEventListener('click', () => {
+        const value = document.getElementById('modelUrl').value.trim();
+        showToast(value ? 'Model link added to the queue.' : 'Enter a model link first.');
+      });
+      document.querySelectorAll('.requeue-button').forEach((button) => {
+        button.addEventListener('click', () => showToast('New entry added to the end of the print queue.'));
+      });
+      document.querySelectorAll('.delete-button').forEach((button) => {
+        button.addEventListener('click', () => {
+          document.getElementById('deleteMessage').textContent = `Delete “${button.dataset.title}” from print history? This cannot be undone.`;
+          deleteDialog.showModal();
+        });
+      });
+      document.getElementById('cancelDelete').addEventListener('click', () => deleteDialog.close());
+      document.getElementById('confirmDelete').addEventListener('click', () => {
+        deleteDialog.close();
+        showToast('Completed print permanently deleted.');
+      });
+      document.getElementById('undoToast').addEventListener('click', () => {
+        toast.classList.remove('show');
+        showToast('Action undone.');
+      });
+    })();
+  </script>
+</body>
+</html>

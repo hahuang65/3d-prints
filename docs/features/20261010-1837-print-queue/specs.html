@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Print Next - Spec</title>
+  <style>
+    :root {
+      --ink: #17211d;
+      --muted: #64716b;
+      --paper: #f4f3ed;
+      --panel: #fffefa;
+      --line: #d9ddd6;
+      --accent: #c8f04a;
+      --blue: #27667b;
+      --orange: #d86438;
+      --deep: #20302a;
+      --shadow: 0 14px 38px rgba(28, 39, 35, .08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.58;
+    }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 3px; }
+    h1, h2, h3, p { margin-top: 0; }
+    .hero {
+      padding: 52px clamp(22px, 6vw, 86px) 42px;
+      color: #f8f9f1;
+      background: var(--deep);
+    }
+    .hero-inner { max-width: 1260px; margin: 0 auto; }
+    .eyebrow {
+      margin-bottom: 12px;
+      color: var(--accent);
+      font-size: .76rem;
+      font-weight: 850;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 900px;
+      margin-bottom: 15px;
+      font-size: clamp(2.7rem, 7vw, 6.4rem);
+      line-height: .92;
+      letter-spacing: -.065em;
+    }
+    .hero-summary { max-width: 760px; margin-bottom: 24px; color: #c8d0ca; font-size: 1.1rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 9px; }
+    .chip { border: 1px solid #607068; border-radius: 999px; padding: 6px 10px; color: #e7ece6; font-size: .74rem; font-weight: 750; }
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: clamp(24px, 4vw, 64px);
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 36px clamp(18px, 5vw, 72px) 80px;
+    }
+    .toc { position: sticky; top: 20px; align-self: start; border-left: 3px solid var(--accent); padding-left: 16px; }
+    .toc strong { display: block; margin-bottom: 8px; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; }
+    .toc a { display: block; padding: 4px 0; color: var(--muted); font-size: .82rem; text-decoration: none; }
+    .toc a:hover { color: var(--ink); }
+    .content { min-width: 0; }
+    .section { margin-bottom: 30px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); }
+    .section-header { display: flex; gap: 14px; align-items: center; padding: 22px 25px 0; }
+    .section-number { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 9px; color: var(--deep); background: var(--accent); font-size: .72rem; font-weight: 900; }
+    .section h2 { margin: 0; font-size: clamp(1.35rem, 3vw, 2rem); letter-spacing: -.035em; }
+    .section-body { padding: 18px 25px 26px; }
+    .section-body > :last-child { margin-bottom: 0; }
+    .lead { color: #40504a; font-size: 1.05rem; }
+    .callout { margin: 18px 0; border-left: 4px solid var(--blue); border-radius: 0 12px 12px 0; padding: 13px 16px; color: #38525c; background: #edf5f7; }
+    .callout strong { color: #244a59; }
+    .design-link { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #aeb9ad; border-radius: 11px; padding: 9px 12px; font-weight: 800; text-decoration: none; background: #f9faee; }
+    .story-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .story-group { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: #fafaf6; }
+    .story-group h3 { margin-bottom: 8px; color: #35443e; font-size: .86rem; letter-spacing: .06em; text-transform: uppercase; }
+    .story-group ol { margin: 0; padding-left: 24px; }
+    .story-group li { margin: 8px 0; padding-left: 4px; color: #35413c; font-size: .9rem; }
+    .story-group li::marker { color: var(--orange); font-weight: 900; }
+    .decision-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .decision { border-top: 4px solid #bcc8bf; border-radius: 12px; padding: 16px; background: #f7f8f3; }
+    .decision.emphasis { border-top-color: var(--accent); }
+    .decision h3 { margin-bottom: 8px; font-size: 1rem; }
+    .decision p, .decision li { color: var(--muted); font-size: .85rem; }
+    .decision ul { margin: 0; padding-left: 19px; }
+    .decision p:last-child, .decision li:last-child { margin-bottom: 0; }
+    .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: center; margin: 19px 0; }
+    .flow-step { min-height: 94px; border: 1px solid var(--line); border-radius: 13px; padding: 13px; background: white; }
+    .flow-step strong { display: block; margin-bottom: 5px; font-size: .88rem; }
+    .flow-step span { display: block; color: var(--muted); font-size: .76rem; }
+    .flow-arrow { color: var(--orange); font-size: 1.3rem; font-weight: 900; }
+    .interface-list { display: grid; gap: 12px; }
+    .interface-card { display: grid; grid-template-columns: 190px 1fr; gap: 18px; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .interface-card h3 { margin: 0; font-size: 1rem; }
+    .interface-card p { margin-bottom: 7px; color: var(--muted); font-size: .86rem; }
+    .interface-card .test-seam { display: inline-block; margin-top: 3px; color: #365747; font-size: .76rem; font-weight: 800; }
+    .requirements { display: grid; gap: 10px; }
+    .requirement { display: grid; grid-template-columns: 120px 1fr; gap: 14px; border-bottom: 1px solid var(--line); padding: 11px 0; }
+    .requirement:last-child { border-bottom: 0; }
+    .requirement strong { font-size: .82rem; }
+    .requirement p { margin: 0; color: var(--muted); font-size: .86rem; }
+    .test-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .test-card { border: 1px solid var(--line); border-radius: 13px; padding: 15px; background: #fbfbf7; }
+    .test-card h3 { margin-bottom: 7px; font-size: .96rem; }
+    .test-card p { margin-bottom: 7px; color: var(--muted); font-size: .84rem; }
+    .test-card strong { color: #365747; }
+    .scope-list { columns: 2; column-gap: 40px; margin: 0; padding-left: 21px; }
+    .scope-list li { break-inside: avoid; margin-bottom: 8px; color: #4f5d57; }
+    .note-list { margin: 0; padding-left: 21px; }
+    .note-list li { margin-bottom: 9px; }
+    .verification { border-color: #d7ddd6; background: #f7f8f3; box-shadow: none; }
+    .verification .section-number { color: #40504a; background: #e4e9e2; }
+    .verification p { color: var(--muted); font-size: .84rem; }
+    code { border-radius: 5px; padding: 2px 5px; color: #375348; background: #e8ece5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .83em; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .toc { position: static; display: flex; flex-wrap: wrap; gap: 5px 13px; border-left: 0; border-bottom: 1px solid var(--line); padding: 0 0 18px; }
+      .toc strong { width: 100%; }
+      .story-groups, .decision-grid, .test-grid { grid-template-columns: 1fr; }
+      .interface-card { grid-template-columns: 1fr; gap: 6px; }
+    }
+    @media (max-width: 620px) {
+      .hero { padding-top: 36px; }
+      .layout { padding-inline: 11px; }
+      .section-header { padding-inline: 17px; }
+      .section-body { padding-inline: 17px; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); text-align: center; }
+      .requirement { grid-template-columns: 1fr; gap: 3px; }
+      .scope-list { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Feature specification · ready for review</p>
+      <h1>Print Next — Spec</h1>
+      <p class="hero-summary">A deliberately small family web application for discovering 3D models, deciding what prints next, and keeping a reusable history of completed prints.</p>
+      <div class="meta" aria-label="Specification summary">
+        <span class="chip">Family shared access</span>
+        <span class="chip">Touch-first PWA</span>
+        <span class="chip">Go + SQLite</span>
+        <span class="chip">Fly.io single machine</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout" data-artifact-kind="spec" data-artifact-version="1">
+    <nav class="toc" aria-label="Specification sections">
+      <strong>Contents</strong>
+      <a href="#problem">Problem</a>
+      <a href="#solution">Solution</a>
+      <a href="#stories">User stories</a>
+      <a href="#implementation">Implementation decisions</a>
+      <a href="#testing">Testing decisions</a>
+      <a href="#out-of-scope">Out of scope</a>
+      <a href="#notes">Further notes</a>
+    </nav>
+
+    <div class="content">
+      <section class="section" id="problem">
+        <div class="section-header"><span class="section-number">01</span><h2>Problem Statement</h2></div>
+        <div class="section-body">
+          <p class="lead">The household finds printable models across several websites, but has no shared place to remember candidates or agree on which model should print next.</p>
+          <p>Saved browser tabs and source-site collections do not form one priority order across MakerWorld, Printables, and Thingiverse.</p>
+          <p>Moving a selected model from a computer to a phone is also awkward when the final action should open MakerWorld or Bambu Handy.</p>
+          <p>The solution must remain easy to host and operate because this is a small family utility, not a public multi-user service.</p>
+        </div>
+      </section>
+
+      <section class="section" id="solution">
+        <div class="section-header"><span class="section-number">02</span><h2>Solution</h2></div>
+        <div class="section-body">
+          <p class="lead">Print Next provides one password-protected household print queue, integrated model search, and print history that synchronize through a small service on Fly.io.</p>
+          <p>The first queue entry is always the next print.</p>
+          <p>Family members add models from grouped search results or by pasting a source link, then use touch-first Reorder mode to change the priority order.</p>
+          <p>Opening a queue entry follows its HTTPS source link, which allows the phone to hand a supported MakerWorld link to Bambu Handy without relying on an undocumented application scheme.</p>
+          <p>Completing a queue entry moves it into print history, where it can be requeued or permanently deleted.</p>
+          <div class="callout"><strong>Selected UI:</strong> Queue, Search, and History remain the three primary surfaces on phone and wide screens.</div>
+          <a class="design-link" href="mockups.html">View the approved UI mockup <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+      <section class="section" id="stories">
+        <div class="section-header"><span class="section-number">03</span><h2>User Stories</h2></div>
+        <div class="section-body">
+          <div class="story-groups">
+            <article class="story-group">
+              <h3>Household access</h3>
+              <ol start="1">
+                <li>As a family member, I want to unlock Print Next with the household password, so that I can use the shared queue without managing an account.</li>
+                <li>As a family member, I want my device to remain signed in for 30 days, so that routine visits are quick.</li>
+                <li>As the operator, I want changing the configured password to invalidate existing sessions, so that I can revoke household access.</li>
+                <li>As a family member, I want every protected page and action to reject unauthenticated requests, so that the public Fly.io address does not expose our queue.</li>
+              </ol>
+            </article>
+
+            <article class="story-group">
+              <h3>Print queue</h3>
+              <ol start="5">
+                <li>As a family member, I want the first queue entry clearly identified as the next print, so that the priority is unambiguous.</li>
+                <li>As a family member, I want new and requeued entries added at the end, so that existing priorities do not change unexpectedly.</li>
+                <li>As a family member, I want to enter Reorder mode and drag large touch handles, so that I can change priorities on a phone.</li>
+                <li>As a family member, I want Done to save the new priority order and restore normal scrolling, so that drag behavior does not interfere with browsing.</li>
+                <li>As a family member, I want to open a normal queue card at its source link, so that MakerWorld can hand supported content to Bambu Handy and other sources can open normally.</li>
+                <li>As a family member, I want opening and completing to remain separate actions, so that starting a print does not imply that it finished.</li>
+                <li>As a family member, I want to mark a successful print complete, so that it leaves the queue and appears in print history.</li>
+                <li>As a family member, I want to remove an unfinished entry with a short Undo opportunity, so that mistakes do not create history records.</li>
+                <li>As a family member, I want an attempted duplicate to focus the active entry instead, so that one selected model or profile does not occupy two active positions.</li>
+              </ol>
+            </article>
+
+            <article class="story-group">
+              <h3>Integrated search</h3>
+              <ol start="14">
+                <li>As a family member, I want one query to search MakerWorld, Printables, and Thingiverse, so that I can compare model sources without repeating the query.</li>
+                <li>As a family member, I want results grouped by model source in each source’s relevance order, so that unlike ranking scores are not mixed.</li>
+                <li>As a family member, I want the first 12 results from each source and a source-specific Show more action, so that the first screen remains manageable.</li>
+                <li>As a family member, I want each source to load and fail independently, so that one broken connector does not hide other results or block the queue.</li>
+                <li>As a family member, I want clear loading, empty, unavailable, and success states, so that I know what each source returned.</li>
+                <li>As a family member, I want MakerWorld failures to provide Search on MakerWorld with the same query, so that Cloudflare blocking does not leave me at a dead end.</li>
+                <li>As a family member, I want to add a result immediately, so that I do not have to navigate a file browser before queueing a model.</li>
+                <li>As a family member, I want a result to retain an exact print-profile link when the source supplies one, so that opening it returns to the selected profile.</li>
+                <li>As a family member, I want to paste a source link, so that I can queue unsupported sources or recover from connector failures.</li>
+                <li>As a family member, I want a pasted link accepted even when metadata cannot be retrieved, so that title or thumbnail failures do not lose the model.</li>
+              </ol>
+            </article>
+
+            <article class="story-group">
+              <h3>History and device use</h3>
+              <ol start="24">
+                <li>As a family member, I want completed prints ordered newest first, so that recent work is easy to find.</li>
+                <li>As a family member, I want requeueing to preserve the completed record and create a new entry at the queue’s end, so that repeated prints remain visible in history.</li>
+                <li>As a family member, I want permanent deletion to require confirmation, so that history is not erased accidentally.</li>
+                <li>As a family member, I want the same queue on phone and computer after refresh, so that I can discover on one device and print from another.</li>
+                <li>As a family member, I want to install Print Next on a phone home screen, so that it behaves like a focused family utility.</li>
+                <li>As a family member, I want clear labels, visible focus, status announcements, strong contrast, and large touch targets, so that the normal controls are understandable and usable.</li>
+              </ol>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="implementation">
+        <div class="section-header"><span class="section-number">04</span><h2>Implementation Decisions</h2></div>
+        <div class="section-body">
+          <p class="lead">ADR-0002 establishes one Go service with server-rendered HTML, minimal browser JavaScript, and SQLite on a persistent Fly Volume.</p>
+
+          <div class="flow" aria-label="Application flow">
+            <div class="flow-step"><strong>Browser</strong><span>Responsive HTML, small touch interactions, installable application shell.</span></div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-step"><strong>Go service</strong><span>Household access, print planning, integrated search, and rendered responses.</span></div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-step"><strong>SQLite + sources</strong><span>Persistent queue state and bounded calls to model sources.</span></div>
+          </div>
+
+          <h3>Approved module boundaries</h3>
+          <div class="interface-list">
+            <article class="interface-card">
+              <h3>Web experience</h3>
+              <div>
+                <p>Owns authenticated HTTP routes, server-rendered views, progressive web application assets, form validation, response status, and the small browser behaviors required for navigation and touch reordering.</p>
+                <p>State-changing requests use anti-forgery protection, and all rendered external text is escaped.</p>
+                <span class="test-seam">Public interface: authenticated HTTP behavior plus a narrow browser behavior seam.</span>
+              </div>
+            </article>
+            <article class="interface-card">
+              <h3>Household access</h3>
+              <div>
+                <p>Validates the configured shared password, creates signed 30-day sessions, and rejects missing or stale sessions.</p>
+                <p>The password and signing material live only in Fly secrets, use constant-time verification, never appear in logs, and invalidate sessions when changed.</p>
+                <span class="test-seam">Public interface: authenticate and validate session. This shared-household application has no sign-out control.</span>
+              </div>
+            </article>
+            <article class="interface-card">
+              <h3>Print planning</h3>
+              <div>
+                <p>Owns queue-entry identity, priority order, duplicate prevention, completion, removal, print history, requeueing, and permanent deletion.</p>
+                <p>It hides SQLite and keeps every lifecycle change transactional.</p>
+                <span class="test-seam">Public interface: list, add, reorder, complete, remove, requeue, and delete.</span>
+              </div>
+            </article>
+            <article class="interface-card">
+              <h3>Integrated search</h3>
+              <div>
+                <p>Runs source connectors concurrently, normalizes results, preserves source grouping, expands each source independently, and returns a result or error for every requested source.</p>
+                <p>MakerWorld, Printables, Thingiverse, and manual-link metadata retrieval remain behind this interface.</p>
+                <span class="test-seam">Public interface: grouped search and safe source-link metadata lookup.</span>
+              </div>
+            </article>
+          </div>
+
+          <h3 style="margin-top:24px">Queue and history lifecycle</h3>
+          <div class="requirements">
+            <div class="requirement"><strong>Active identity</strong><p>Known sources use the source’s stable model identifier plus a print-profile identifier when one is present.</p></div>
+            <div class="requirement"><strong>Generic identity</strong><p>Other sources use a normalized source link that removes fragments and other non-identifying variation without changing the destination.</p></div>
+            <div class="requirement"><strong>Duplicate rule</strong><p>Only active queue entries participate in duplicate prevention, and distinct print profiles can remain distinct entries.</p></div>
+            <div class="requirement"><strong>Priority order</strong><p>The service stores one total order, validates that a reorder contains every current active entry exactly once, and accepts the last completed reorder without conflict handling.</p></div>
+            <div class="requirement"><strong>Completion</strong><p>Completion removes the active entry and creates an immutable history snapshot with its completion time.</p></div>
+            <div class="requirement"><strong>Requeue</strong><p>Requeueing copies the historical model information into a new active entry while preserving the original history record.</p></div>
+            <div class="requirement"><strong>Removal Undo</strong><p>The browser hides the entry and delays the removal request for a short interval; Undo cancels that request, and an interrupted delay safely leaves the entry in the queue.</p></div>
+          </div>
+
+          <h3 style="margin-top:24px">Search and source-link behavior</h3>
+          <div class="decision-grid">
+            <article class="decision emphasis">
+              <h3>Grouped result contract</h3>
+              <p>Every source response identifies the source, results, next-page capability, and an optional user-facing error.</p>
+              <p>Results contain a title, source link, source identity, creator and thumbnail when available, and a print-profile identity or link when available.</p>
+            </article>
+            <article class="decision">
+              <h3>Bounded source calls</h3>
+              <p>Connectors run concurrently with explicit connection, response, and total time limits.</p>
+              <p>A timeout, rejected token, unexpected response, or blocked request becomes only that source’s unavailable state.</p>
+            </article>
+            <article class="decision">
+              <h3>Connector policy</h3>
+              <p>Thingiverse uses its configured API token, Printables uses its anonymous GraphQL search, and MakerWorld uses only a lightweight anonymous request.</p>
+              <p>Print Next does not run a headless browser or attempt to bypass anti-automation controls.</p>
+            </article>
+            <article class="decision">
+              <h3>Safe manual links</h3>
+              <p>The server accepts only HTTP and HTTPS source links and blocks loopback, private-network, link-local, and other non-public destinations before every request and redirect.</p>
+              <p>Metadata retrieval applies strict size and time limits, accepts HTML metadata only, and still allows a valid public link when metadata retrieval fails.</p>
+            </article>
+          </div>
+
+          <h3 style="margin-top:24px">Access, browser, and deployment behavior</h3>
+          <div class="decision-grid">
+            <article class="decision">
+              <h3>One household</h3>
+              <p>There are no names, registrations, roles, separate queues, or action attribution.</p>
+              <p>Every authenticated family member has the same capabilities.</p>
+            </article>
+            <article class="decision">
+              <h3>Session security</h3>
+              <p>Session cookies are signed, HTTP-only, secure, same-site, and limited to 30 days.</p>
+              <p>Login attempts receive a small process-local rate limit, and credentials, tokens, session values, and pasted-link content are excluded from logs.</p>
+            </article>
+            <article class="decision">
+              <h3>Progressive web application</h3>
+              <p>The installable shell includes application metadata and icons, but authenticated queue data always comes from the network.</p>
+              <p>Offline use shows a clear unavailable state rather than accepting writes that might conflict later.</p>
+            </article>
+            <article class="decision">
+              <h3>Single-machine storage</h3>
+              <p>One Fly.io machine mounts one persistent volume and runs database migrations before serving traffic.</p>
+              <p>The service exposes a health check, shuts down cleanly, and never starts a second writer against the same SQLite database.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="testing">
+        <div class="section-header"><span class="section-number">05</span><h2>Testing Decisions</h2></div>
+        <div class="section-body">
+          <p class="lead">Tests attach to the four approved public interfaces and assert behavior rather than template, database, or connector internals.</p>
+          <div class="test-grid">
+            <article class="test-card">
+              <h3>Web experience</h3>
+              <p><strong>Test directly through authenticated HTTP requests and one small browser suite.</strong></p>
+              <p>HTTP tests cover access redirects, rendered Queue/Search/History states, anti-forgery checks, invalid input, action responses, safe redirects, and status announcements.</p>
+              <p>Browser tests cover touch-style reorder mode, card opening, view navigation, and phone-width layout without reproducing every server behavior.</p>
+            </article>
+            <article class="test-card">
+              <h3>Household access</h3>
+              <p><strong>Test directly through the authentication interface.</strong></p>
+              <p>Tests cover correct and incorrect passwords, rate limiting, cookie properties, expiration, tampering, and session invalidation after password rotation.</p>
+            </article>
+            <article class="test-card">
+              <h3>Print planning</h3>
+              <p><strong>Test directly through the service interface against temporary SQLite databases.</strong></p>
+              <p>Tests cover insertion order, active duplicate identity, exact-profile distinction, complete/remove differences, full-list reorder validation, requeue history preservation, newest-first history, delete confirmation boundary, and rollback after a failed transaction.</p>
+            </article>
+            <article class="test-card">
+              <h3>Integrated search</h3>
+              <p><strong>Test directly through grouped search and metadata lookup.</strong></p>
+              <p>Controlled upstream servers cover normalized results, per-source continuation, partial failure, timeouts, malformed responses, missing Thingiverse credentials, MakerWorld blocking, query preservation in fallback links, redirect revalidation, private-address rejection, response limits, and metadata fallback.</p>
+            </article>
+          </div>
+          <div class="callout"><strong>Repository prior art:</strong> this repository has no existing web application or automated web test suite, so the implementation establishes the first application-level test conventions under ADR-0002.</div>
+        </div>
+      </section>
+
+      <section class="section" id="out-of-scope">
+        <div class="section-header"><span class="section-number">06</span><h2>Out of Scope</h2></div>
+        <div class="section-body">
+          <ul class="scope-list">
+            <li>Individual accounts, names, roles, invitations, or password recovery.</li>
+            <li>Live cross-device updates, background polling, or real-time subscriptions.</li>
+            <li>Concurrent-edit conflict detection, merging, or version warnings.</li>
+            <li>Keyboard-specific queue reordering controls.</li>
+            <li>Search filters, unified cross-source ranking, or source statistics.</li>
+            <li>More than 12 initial results per source before Show more.</li>
+            <li>A model-detail browser or file and profile chooser.</li>
+            <li>Downloading, storing, parsing, previewing, or slicing STL and 3MF files.</li>
+            <li>An undocumented Bambu Handy URL scheme or guaranteed native application handoff.</li>
+            <li>Headless-browser scraping or bypassing source anti-automation controls.</li>
+            <li>Filament, printer, duration, scheduling, or personal note fields.</li>
+            <li>Offline queue mutations or background synchronization.</li>
+            <li>Multiple Fly.io machines, database replication, custom backups, import, or export.</li>
+            <li>Automated print status from a Bambu printer or cloud account.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="notes">
+        <div class="section-header"><span class="section-number">07</span><h2>Further Notes</h2></div>
+        <div class="section-body">
+          <ul class="note-list">
+            <li>MakerWorld is both an initial model source and the supported path most likely to hand a source link to Bambu Handy.</li>
+            <li>MakerWorld currently challenges ordinary server requests through Cloudflare, so its integrated results are best-effort and its external-search fallback is required behavior.</li>
+            <li>The Thingiverse token, household password, and session signing material are deployment secrets rather than stored application data.</li>
+            <li>Manual refresh is the synchronization model: another device’s change appears when the family member refreshes or navigates to a newly rendered page.</li>
+            <li>Decorative details in the approved mockup remain directional, while its information hierarchy, interaction behavior, important states, responsive intent, and stated accessibility behavior are authoritative.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section verification" id="verification-summary" data-verification-owner="fact-checker">
+        <div class="section-header"><span class="section-number">✓</span><h2>Verification Summary</h2></div>
+        <div class="section-body">
+          <p>Cold-checked 5 codebase and Git-history claims against the current working-tree source and <code>hh/print-queue</code> history through <code>e67d38e</code>: 4 confirmed, 0 corrected, and 1 unverifiable.</p>
+          <p>No factual correction was needed. The claim about current Cloudflare challenges for ordinary MakerWorld server requests remains unverifiable because external network requests were outside this verification.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

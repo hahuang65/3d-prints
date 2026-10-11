@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Single-column search - Tasks</title>
+<style>
+:root{--ink:#17211d;--muted:#52615a;--paper:#f4f3ed;--panel:#fffefa;--line:#d9ddd6;--accent:#c8f04a;--deep:#20302a;--blue:#27667b}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}h1,h2,h3,p{margin-top:0}a{color:var(--blue);text-underline-offset:3px}:focus-visible{outline:3px solid var(--blue);outline-offset:4px}.hero{background:var(--deep);color:#fffefa;padding:36px max(20px,calc((100vw - 1080px)/2))}.hero small{color:var(--accent);font-weight:800;letter-spacing:.1em;text-transform:uppercase}.hero h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.1;letter-spacing:-.05em;margin:12px 0}.hero p{max-width:770px;margin-bottom:0;color:#e1e7df}.document{max-width:1120px;margin:auto;padding:26px 20px 60px}.panel,.slice{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:24px;margin-bottom:22px}.slice{border-left:5px solid #749a0b}.panel h2,.slice h2{font-size:1.4rem;letter-spacing:-.02em}.slice h3{font-size:1.05rem;margin:20px 0 8px}.status{display:inline-block;background:#edf0e6;border:1px solid #c8d2c0;border-radius:999px;padding:3px 10px;font-weight:800;font-size:.75rem}.mode{font-size:.85rem;color:var(--muted);margin:12px 0}.meta{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:.88rem;color:var(--muted)}.meta p{margin:0}.graph{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0}.graph a{padding:10px 15px;background:#f1f6dd;border:1px solid #c8d2c0;border-radius:12px;color:var(--ink);font-weight:700;text-decoration:none}.graph span{font-weight:800;color:#476b35}.criteria{padding-left:24px}.criteria li{margin:12px 0}.criteria .status{margin-right:7px;vertical-align:1px}.callout{background:#f1f6dd;border-left:4px solid #749a0b;border-radius:0 10px 10px 0;padding:12px 16px}.fine{font-size:.85rem;color:var(--muted)}ul{padding-left:22px}li{margin-bottom:9px}@media(max-width:650px){.document{padding:16px 10px 40px}.panel,.slice{padding:18px}.hero{padding:26px 18px}.graph{align-items:start;flex-direction:column}.graph span{padding-left:20px}}
+</style>
+</head>
+<body>
+<header class="hero"><small>Print Next · Search layout</small><h1>Single-column search — Tasks</h1><p>Three small implementation slices for the approved mixed-list design.
+Each slice includes its own behavior tests.</p></header>
+<main class="document" data-artifact-kind="tasks" data-artifact-version="1">
+<section class="panel" id="plan-overview"><h2>Implementation order</h2><p>Source: <a href="specs.html">approved Spec</a> and <a href="mockups.html">approved UI mockup</a>.</p><div class="graph" aria-label="Dependency order"><a href="#slice-s01">S01 · Browse models</a><span aria-label="then">→</span><a href="#slice-s02">S02 · Show more</a><span aria-label="then">→</span><a href="#slice-s03">S03 · Recover safely</a></div><p><strong>Can run unattended:</strong> all three slices, with tests and code written by the assistant if that implementation mode is selected.
+<span class="fine">Workflow metadata: 3 AFK / 0 HITL.</span></p><p><strong>Needs you present:</strong> no implementation slice.
+The approved design has settled the UI choices; final review and production deployment still require your action.</p><p><strong>Coverage:</strong> all twenty Spec stories are covered.
+No stories are omitted.</p><div class="callout">Keep the existing Web experience boundary and test through authenticated HTTP and the browser.
+No new endpoint, connector, database schema, or deployment topology is needed.</div></section>
+<article class="slice" id="slice-s01" data-slice-id="S01" data-status="complete" data-mode="AFK" data-dependencies="" data-stories="1,2,3,4,5,6,7,11,12,13,16,17,18,19,20">
+<span class="status" data-slice-status>Complete</span><h2 style="margin-top:12px">S01 · Browse one mixed model list</h2>
+<p class="mode">Can run unattended · AFK</p><div class="meta"><p><strong>Blocking slices:</strong> None.</p><p><strong>User stories:</strong> 1–7, 11–13, 16–20.</p></div>
+<h3>What to build</h3><p>Make an initial submitted search and an interactive browser search show the same mixed, single-column cards.
+Use MakerWorld-only badges, one set of search states, and the existing model-opening and queue-add actions.</p>
+<p><strong>Test surface:</strong> first test an authenticated submitted-search HTTP response for mixed ordering and badge rules, then verify the initial browser search and its visible states.</p>
+<h3>Acceptance criteria</h3><ol class="criteria">
+<li data-criterion-id="S01-AC01" data-status="complete"><span class="status">Complete</span>Submitted and interactive searches produce one mixed list in the MakerWorld, Printables, Thingiverse cycle, skipping missing results and retaining each source's relevance order.
+Up to twelve models per source remain available in the first batch.</li>
+<li data-criterion-id="S01-AC02" data-status="complete"><span class="status">Complete</span>Cards appear in one column on phone and wide screens, without source headings or separate visible source panels.
+Only MakerWorld cards show a text source badge.</li>
+<li data-criterion-id="S01-AC03" data-status="complete"><span class="status">Complete</span>Cards retain model titles, available thumbnails, optional creator names, original source links, and separate protected Add to queue forms.
+Missing images or creator names do not produce broken elements or empty labels.</li>
+<li data-criterion-id="S01-AC04" data-status="complete"><span class="status">Complete</span>Before a query, no empty-search warning is shown.
+A submitted browser search shows one loading message; completed searches distinguish no matches, partial failure, and total failure.</li>
+<li data-criterion-id="S01-AC05" data-status="complete"><span class="status">Complete</span>A failed connector does not remove successful cards.
+MakerWorld failures show a Search on MakerWorld fallback with the submitted query, while the manual-link form remains available in all states.</li>
+<li data-criterion-id="S01-AC06" data-status="complete"><span class="status">Complete</span>Opening a model does not change the queue.
+Adding a result opens Queue with the correct model information and retains existing duplicate handling and success announcements.</li>
+<li data-criterion-id="S01-AC07" data-status="complete"><span class="status">Complete</span>Phone and wide-screen evidence shows no horizontal page overflow, readable content, visible focus, native controls, and touch targets of at least forty-four pixels.
+Status announcements do not reread the result list.</li>
+</ol></article>
+<article class="slice" id="slice-s02" data-slice-id="S02" data-status="complete" data-mode="AFK" data-dependencies="S01" data-stories="6,8,9,10,19,20">
+<span class="status" data-slice-status>Complete</span><h2 style="margin-top:12px">S02 · Continue with one Show more action</h2>
+<p class="mode">Can run unattended · AFK</p><div class="meta"><p><strong>Blocking slices:</strong> S01.</p><p><strong>User stories:</strong> 6, 8–10, 19–20.</p></div>
+<h3>What to build</h3><p>Connect a single Show more control to the current query's source-page state.
+Load available next pages concurrently and append each new mixed batch after the existing cards.</p>
+<p><strong>Test surface:</strong> first test the browser's Show more action using controlled source responses, then cover different source lengths, completion times, and exhausted pages.</p>
+<h3>Acceptance criteria</h3><ol class="criteria">
+<li data-criterion-id="S02-AC01" data-status="complete"><span class="status">Complete</span>There is exactly one Show more control when any successfully loaded source has an available next page.
+The same continuation state works after a submitted-search page load and an interactive search.</li>
+<li data-criterion-id="S02-AC02" data-status="complete"><span class="status">Complete</span>A continuation fetches only eligible next pages, keeps twelve as the per-source page size, and respects the existing source-offset limit.</li>
+<li data-criterion-id="S02-AC03" data-status="complete"><span class="status">Complete</span>The next completed batch uses the same fixed mixed order, regardless of response completion order or differing source result counts.
+It appends without reordering or replacing existing cards.</li>
+<li data-criterion-id="S02-AC04" data-status="complete"><span class="status">Complete</span>While continuation is running, existing cards remain usable, Show more is disabled, and a short loading status is announced.
+Repeated taps cannot start a second active batch.</li>
+<li data-criterion-id="S02-AC05" data-status="complete"><span class="status">Complete</span>Exhausted sources are not requested again.
+Show more is hidden when no source has a valid next page, including at the existing offset limit.</li>
+</ol></article>
+<article class="slice" id="slice-s03" data-slice-id="S03" data-status="complete" data-mode="AFK" data-dependencies="S02" data-stories="12,13,14,15,19">
+<span class="status" data-slice-status>Complete</span><h2 style="margin-top:12px">S03 · Recover without losing or mixing results</h2>
+<p class="mode">Can run unattended · AFK</p><div class="meta"><p><strong>Blocking slices:</strong> S02.</p><p><strong>User stories:</strong> 12–15, 19.</p></div>
+<h3>What to build</h3><p>Keep continuation failures recoverable and isolate every request batch from later queries.
+Verify protected responses, safe rendering, and unchanged Queue and History behavior, then update the user documentation for the finished search design.</p>
+<p><strong>Test surface:</strong> first test a failed continuation and manual retry through the browser, then test late initial and continuation responses against a newer query.</p>
+<h3>Acceptance criteria</h3><ol class="criteria">
+<li data-criterion-id="S03-AC01" data-status="complete"><span class="status">Complete</span>A failed continuation keeps all existing cards and successful new cards.
+The failed source does not advance its offset, and a later manual Show more attempt retries that page without duplicating successful pages.</li>
+<li data-criterion-id="S03-AC02" data-status="complete"><span class="status">Complete</span>A new query resets the cards and source-page state.
+Late initial-search or continuation responses from an older query cannot change the new list, its status, or its Show more availability.</li>
+<li data-criterion-id="S03-AC03" data-status="complete"><span class="status">Complete</span>Source-reported failures and browser network failures use clear compact messages.
+A MakerWorld failure retains its query-preserving fallback, and a fresh Search submission retries sources that failed initially.</li>
+<li data-criterion-id="S03-AC04" data-status="complete"><span class="status">Complete</span>Expired or unauthenticated source responses are not inserted as search results.
+External model text remains escaped, existing anti-forgery and safe-link rules remain active, and the result list is not a live region.</li>
+<li data-criterion-id="S03-AC05" data-status="complete"><span class="status">Complete</span>Existing Go and browser regressions pass, phone and wide screenshots match the approved design, and documentation describes the mixed list and shared continuation.
+Queue, History, connectors, and deployment configuration remain unchanged.</li>
+</ol></article>
+<section class="panel" id="review-and-completion"><h2>Final review and completion</h2><p>After all slices pass their tests, review the finished Search behavior against the approved mockup, Spec, and these criteria.
+Inspect phone and wide-screen evidence, check documentation, and request explicit final approval.</p><p>No staging, commit, push, branch change, or production deployment is part of these implementation slices.
+The user retains those actions.</p><p class="fine"><strong>Review status:</strong> explicitly pre-approved in chat, with assistant implementation authorized.
+All three slices and all seventeen acceptance criteria are marked complete.
+Current source supports the implemented behavior; this read-only check does not establish that every regression passed or that all runtime evidence applies to this exact working tree.
+Final change review was explicitly approved in the browser.
+The user retains deployment and version-control actions.</p></section>
+<section class="panel fine" id="verification-summary" data-verification-owner="fact-checker" style="background:var(--paper)"><h2>Verification Summary</h2>
+<p>Cold-checked 44 claim bundles: 39 confirmed, 1 corrected, and 4 unverifiable. Enumeration: 17 acceptance criteria, 12 slice metadata bundles (completion, mode, dependency, story mapping for each slice), 6 build/test-surface descriptions, 2 linked artifact paths, 3 aggregate counts/coverage claims, 1 module boundary, 1 authorization record, 1 pending-review record, and 1 blanket verification statement. This section is excluded; totals retain the correction record on clean repeat checks.</p>
+<p><strong>Confirmed scope:</strong> S01 → S02 → S03 matches the dependency graph and metadata; all three modes are AFK, and their story mappings cover stories 1–20. All seventeen criteria remain present and marked complete. Source supports the implemented behavior for all three slices and fifteen criteria; S01-AC07 and S03-AC05 contain runtime or before/after assertions that cannot be fully established here. Completion metadata is confirmed as recorded implementation status, not as proof of every runtime assertion.</p>
+<p><strong>Correction record:</strong> replaced the blanket “complete and verified” assertion with recorded completion and explicit evidence limits. <code>print-next/test-results/.last-run.json:1–4</code> records “passed” but identifies neither a source revision nor the executed tests; it does not establish Go regression results. <code>print-next/browser/search.spec.js:368–390</code> contains layout, overflow, touch-target, focus, and screenshot assertions, not a run report.</p>
+<p><strong>Runtime evidence and limitations:</strong> inspected existing <code>/tmp/print-next-single-column-{phone,wide}-{search,badges}.png</code> images. They show a single column, MakerWorld-only badges in the badge examples, and visible Search-button focus in the search examples; their provenance is not tied to this exact working tree. Full runtime/accessibility evidence for S01-AC07 and regression success plus unchanged-baseline assertions in S03-AC05 remain unverifiable. At this pre-approval source check, implementation authorization and pending final review had no independent approval record in the checked source. HEAD is <code>e67d38e3d2427dfa5283088a7875b8878b2c054e</code>; the application and these artifacts are untracked, so Git cannot establish feature commit provenance or unchanged application files. No tests, hardware checks, remote calls, or deployment were executed. No criteria, slice statuses, modes, dependencies, or stable IDs were changed by this source check.
+This check did not establish final approval or production deployment; the later browser approval is recorded above.</p>
+</section>
+</main>
+</body>
+</html>

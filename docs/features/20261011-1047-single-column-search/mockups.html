@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Single-column search - UI Mockup</title>
+<style>
+:root{--ink:#17211d;--paper:#f4f3ed;--panel:#fffefa;--line:#d9ddd6;--accent:#c8f04a;--muted:#52615a;--deep:#20302a;--focus:#27667b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}button,input,select{font:inherit}button,a,input,select{touch-action:manipulation}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--focus);outline-offset:3px}h1,h2,h3,p{margin-top:0}a{color:var(--focus)}
+.hero{padding:32px max(20px,calc((100vw - 1120px)/2));background:var(--deep);color:#fffefa}.hero small{color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:.1em}.hero h1{margin:8px 0;font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.05em}.hero p{max-width:760px;color:#e1e7df;margin-bottom:0}.document{max-width:1160px;margin:auto;padding:24px 20px 60px}.panel{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--panel);margin-bottom:22px}.panel h2{font-size:1.35rem}.panel p:last-child{margin-bottom:0}.recommended{border-left:5px solid #749a0b}.tag{display:inline-block;border-radius:999px;padding:4px 10px;background:var(--accent);font-size:.75rem;font-weight:800}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.controls label{display:block;font-size:.85rem;font-weight:700;margin-bottom:5px}.controls select{min-height:44px;border:1px solid #9ba89e;border-radius:10px;padding:8px;background:white;color:var(--ink)}.viewport-note{margin:12px 0 0;font-size:.82rem;color:var(--muted)}
+.stage{overflow-x:auto;padding:22px 2px;background:linear-gradient(135deg,#e1e7db,#f1f1e8);border-radius:16px}.app-frame{width:390px;max-width:100%;margin:auto;border:1px solid #adb9af;background:var(--paper);border-radius:20px;overflow:hidden;box-shadow:0 14px 30px #17211d18}.app-frame[data-width="wide"]{width:1024px;max-width:none}.app-header{display:flex;align-items:center;gap:12px;background:var(--panel);padding:16px;border-bottom:1px solid var(--line)}.brand{display:grid;place-items:center;flex-shrink:0;background:var(--accent);border:2px solid var(--ink);border-radius:12px;width:42px;height:42px;font-weight:900}.app-header strong{display:block}.subtle{display:block;color:var(--muted);font-size:.75rem}.app-layout{display:flex;flex-direction:column}.app-main{padding:20px 16px;min-width:0;width:100%}.app-main h2{font-size:1.65rem;letter-spacing:-.04em;margin-bottom:20px}.app-main label{display:block;font-weight:700;margin-bottom:8px}.input-row{display:flex;gap:8px}.input-row input{min-width:0;width:100%;border:1px solid #9ba89e;border-radius:12px;padding:12px;background:white}.action{display:inline-grid;place-items:center;min-height:44px;border:1px solid var(--ink);border-radius:12px;padding:10px 13px;background:var(--accent);color:var(--ink);font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none;flex-shrink:0}.action.secondary{background:white}.action:disabled{opacity:.6;cursor:default}.refresh{margin-left:auto;width:44px;padding:0;font-size:1.25rem}.search-state{margin:20px 0;color:var(--muted)}.notice{border:1px solid #c7cbb5;background:#f7f8e9;border-radius:12px;padding:12px;margin:18px 0;font-size:.88rem}.notice p{margin-bottom:8px}.feed{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:20px 0}.model-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:12px;min-width:0}.model-link{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;color:var(--ink);text-decoration:none;align-items:start}.model-art{width:80px;height:80px;border-radius:12px;background:#dce8df;display:grid;place-items:center;overflow:hidden}.model-art svg{width:70px;height:70px}.model-details{min-width:0}.model-details h3{font-size:1rem;line-height:1.35;margin:0 0 5px;overflow-wrap:anywhere}.model-details small{display:block;font-size:.75rem;color:var(--muted)}.makerworld-badge{display:inline-block;background:#e8f4ce;color:#294714;border:1px solid #a9c785;border-radius:999px;padding:3px 9px;font-weight:800;font-size:.7rem;margin-top:7px}.add-action{display:block;margin:10px 0 0 92px}.add-action .action{width:100%}.more{width:100%;margin:0 0 20px}.manual-link{border-top:1px solid var(--line);padding-top:20px}.manual-link .input-row{flex-direction:column}.app-nav{display:flex;background:var(--panel);border-top:1px solid var(--line)}.app-nav a{flex:1;text-align:center;padding:10px;color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:700}.app-nav a[aria-current]{background:#f1f6dd;color:var(--ink)}.preview-status{font-size:.82rem;color:#294714;margin:12px 0 0;min-height:1.3em}.app-frame[data-width="wide"] .app-layout{flex-direction:row}.app-frame[data-width="wide"] .app-nav{order:-1;flex:0 0 126px;flex-direction:column;border-top:0;border-right:1px solid var(--line)}.app-frame[data-width="wide"] .app-nav a{flex:none;padding:18px}.app-frame[data-width="wide"] .app-main{max-width:740px;margin:auto;padding:28px 26px}.app-frame[data-width="wide"] .manual-link .input-row{flex-direction:row}.guidance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.guidance ul,.guidance ol{padding-left:21px}.guidance li{margin-bottom:9px}.fine{color:var(--muted);font-size:.85rem}code{overflow-wrap:anywhere}.state-empty{border:1px dashed #aeb9ad;border-radius:12px;padding:20px;margin:20px 0}.state-empty h3{font-size:1rem;margin-bottom:8px}.spinner{display:inline-block;width:14px;height:14px;border:2px solid #a6b39e;border-top-color:var(--ink);border-radius:50%;margin-right:6px;vertical-align:-2px}
+@media(max-width:700px){.document{padding:16px 10px 40px}.panel{padding:16px}.guidance{grid-template-columns:1fr}.stage{padding:14px 0}.hero{padding:24px 18px}.app-main{padding:18px 12px}.model-link{grid-template-columns:72px minmax(0,1fr)}.model-art{width:72px;height:72px}.add-action{margin-left:84px}}
+</style>
+</head>
+<body>
+<header class="hero"><small>Print Next · Search layout</small><h1>UI Mockup</h1><p>One clear list of models on a phone, with a MakerWorld badge where a source link can support Bambu Handy handoff.</p></header>
+<main class="document" data-artifact-kind="mockup" data-artifact-version="1">
+<section class="panel recommended" id="selected-design">
+<span class="tag">Selected recommendation</span><h2 style="margin-top:12px">One mixed list, one Show more button</h2>
+<p>Show one column of result cards at every screen width.
+Remove source headings, source panels, and labels on Printables and Thingiverse cards.
+Keep a small MakerWorld badge on MakerWorld cards.</p>
+<p>Take one result from each available source in turn, then repeat.
+This preserves the order within each source without claiming that its ranking score is comparable to another source’s score.
+One Show more button adds the next available page from each source at the end of the list.</p>
+</section>
+<section class="panel" id="interactive-preview">
+<h2>Try the search screen</h2>
+<div class="controls"><div><label for="preview-width">Screen width</label><select id="preview-width"><option value="phone">Phone · 390 px</option><option value="wide">Wide · 1024 px</option></select></div><div><label for="preview-state">Search state</label><select id="preview-state"><option value="results">Results</option><option value="loading">Loading</option><option value="empty">No matches</option><option value="partial">Some sources unavailable</option><option value="failed">Search unavailable</option><option value="more-loading">Loading more</option></select></div></div>
+<p class="viewport-note">This is an interactive design preview, not a live search.
+The wide preview keeps readable text and uses horizontal scrolling when the review window is narrow.</p>
+<div class="stage" id="preview-stage">
+<div class="app-frame" id="app-preview" data-width="phone">
+<header class="app-header"><span class="brand" aria-hidden="true">N</span><div><strong>Print Next</strong><span class="subtle">Family print queue</span></div><button class="action secondary refresh" aria-label="Refresh" type="button" data-preview="refresh">↻</button></header>
+<div class="app-layout">
+<div class="app-main">
+<h2>Find a model</h2>
+<form id="demo-search"><label for="demo-query">Search models</label><div class="input-row"><input id="demo-query" name="q" type="search" value="cable clip" maxlength="200" required><button class="action" type="submit">Search</button></div></form>
+<p class="search-state" id="loading-state" role="status" hidden><span class="spinner" aria-hidden="true"></span>Searching models…</p>
+<div class="notice" id="partial-notice" role="status" hidden><p>Some model sources are unavailable.
+You can still use the results below.</p><a class="action secondary" href="https://makerworld.com/en/search/models?keyword=cable+clip" data-preview="external">Search on MakerWorld ↗</a></div>
+<div class="state-empty" id="empty-state" hidden><h3>No models found</h3><p>Try fewer words or add a model link.</p></div>
+<div class="state-empty" id="failed-state" hidden><h3>Search is unavailable</h3><p>Try again, open MakerWorld search, or add a model link.</p><a class="action secondary" href="https://makerworld.com/en/search/models?keyword=cable+clip" data-preview="external">Search on MakerWorld ↗</a></div>
+<div class="feed" id="demo-feed" aria-label="Search results">
+<article class="model-card" id="result-desk-clip"><a class="model-link" href="#" data-preview="model"><span class="model-art" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M18 24h37a9 9 0 0 1 9 9v25H52V37H30v21H18z" fill="#b5d24d" stroke="#465d2b" stroke-width="3"/><path d="M31 51h20" stroke="#465d2b" stroke-width="3"/></svg></span><span class="model-details"><h3>Desk-edge cable clip</h3><small>by Workshop 3D</small><span class="makerworld-badge">MakerWorld</span></span></a><div class="add-action"><button class="action" type="button" aria-label="Add Desk-edge cable clip to queue" data-preview="add">Add to queue</button></div></article>
+<article class="model-card" id="result-cable-keeper"><a class="model-link" href="#" data-preview="model"><span class="model-art" aria-hidden="true"><svg viewBox="0 0 80 80"><rect x="15" y="24" width="50" height="33" rx="8" fill="#debc96" stroke="#705236" stroke-width="3"/><path d="M25 25v17m15-17v17m15-17v17" stroke="#705236" stroke-width="7" stroke-linecap="round"/></svg></span><span class="model-details"><h3>Three-slot cable keeper</h3><small>by Small Parts Studio</small></span></a><div class="add-action"><button class="action" type="button" aria-label="Add Three-slot cable keeper to queue" data-preview="add">Add to queue</button></div></article>
+<article class="model-card" id="result-cable-guide"><a class="model-link" href="#" data-preview="model"><span class="model-art" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M16 48l24-20 25 20-25 13z" fill="#8ba8b7" stroke="#31586b" stroke-width="3"/><path d="M28 44l12-10 12 10-12 8z" fill="#dce8df" stroke="#31586b" stroke-width="3"/></svg></span><span class="model-details"><h3>Low-profile cable guide</h3><small>by Practical Prints</small></span></a><div class="add-action"><button class="action" type="button" aria-label="Add Low-profile cable guide to queue" data-preview="add">Add to queue</button></div></article>
+<article class="model-card extra-result" id="result-snap-clip" hidden><a class="model-link" href="#" data-preview="model"><span class="model-art" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M26 20h28v15H39v27H26z" fill="#afc685" stroke="#465d2b" stroke-width="3"/><path d="M48 45h9v17h-9" fill="#afc685" stroke="#465d2b" stroke-width="3"/></svg></span><span class="model-details"><h3>Snap-fit cable clip</h3><small>by Bench Lab</small><span class="makerworld-badge">MakerWorld</span></span></a><div class="add-action"><button class="action" type="button" aria-label="Add Snap-fit cable clip to queue" data-preview="add">Add to queue</button></div></article>
+<article class="model-card extra-result" id="result-under-desk" hidden><a class="model-link" href="#" data-preview="model"><span class="model-art" aria-hidden="true"><svg viewBox="0 0 80 80"><rect x="14" y="18" width="52" height="10" rx="4" fill="#e0ba8d" stroke="#705236" stroke-width="3"/><path d="M24 30v23h32V30" fill="none" stroke="#705236" stroke-width="9"/></svg></span><span class="model-details"><h3>Under-desk cable holder</h3><small>by Organized Workshop</small></span></a><div class="add-action"><button class="action" type="button" aria-label="Add Under-desk cable holder to queue" data-preview="add">Add to queue</button></div></article>
+</div>
+<button class="action secondary more" id="demo-more" type="button">Show more</button>
+<form class="manual-link" id="demo-manual"><label for="demo-url">Add a model link</label><div class="input-row"><input id="demo-url" type="url" required placeholder="https://makerworld.com/…"><button class="action" type="submit">Add to queue</button></div></form>
+<p class="preview-status" id="preview-status" role="status" aria-live="polite"></p>
+</div>
+<nav class="app-nav" aria-label="Primary navigation"><a href="#" data-preview="navigation">▤ Queue</a><a href="#" aria-current="page" data-preview="navigation">⌕ Search</a><a href="#" data-preview="navigation">✓ History</a></nav>
+</div>
+</div>
+</div>
+</section>
+<section class="panel" id="authoritative-intent">
+<h2>Authoritative intent</h2>
+<div class="guidance"><div><h3>Layout and actions</h3><ul><li>The affected surface is Search only.
+Queue and History keep their current layout and source labels.</li><li>Results use one column on phone and wide screens.
+Cards have a thumbnail when available, a model title, an optional creator name, and a separate Add to queue action.</li><li>Only MakerWorld cards have a source badge.
+No provider headings or separate provider panels are shown.</li><li>The normal source link stays the opening action.
+Bambu Handy handoff still depends on the device and installed application support; the badge does not promise a forced native launch.</li><li>Add to queue keeps its existing behavior: open Queue after a successful addition.
+The preview only announces that transition.</li></ul></div><div><h3>Ordering and continuation</h3><ul><li>Interleave available source results in a fixed source cycle: MakerWorld, Printables, Thingiverse.
+Preserve relevance order within each source.</li><li>Do not compare source scores or claim one global relevance ranking.</li><li>Keep up to twelve models per source for each fetched page.
+A complete first page can therefore contain up to thirty-six cards.</li><li>Show one Show more control below the list.
+Fetch the next page from sources that still have results, then append a new interleaved batch without moving existing cards.</li><li>Disable Show more and announce Loading more while a batch is in progress.
+Hide the control when no source can return more results.</li></ul></div></div>
+</section>
+<section class="panel" id="states-and-accessibility">
+<h2>States and accessibility</h2>
+<div class="guidance"><div><h3>Loading and failures</h3><ul><li>Use one loading message instead of three provider placeholders.</li><li>Source requests remain concurrent and bounded.
+A failed source cannot remove successful results.</li><li>Show a compact partial-failure message only when needed.
+Show Search on MakerWorld only when the MakerWorld connector fails, preserving the query.</li><li>Show one clear no-matches state after successful empty responses.
+If all sources fail, show a clear unavailable state and retain the manual-link form.</li><li>If Show more fails for a source, keep the already-loaded cards and allow a manual retry without advancing that failed source's page.</li></ul></div><div><h3>Accessible behavior</h3><ul><li>Use a search landmark or a clearly labeled search form, native links, and native buttons.</li><li>Keep a logical keyboard order: query, Search, each model link and Add action, Show more, then the manual-link form.</li><li>Use visible focus, readable contrast, and touch targets of at least 44 pixels.</li><li>Announce loading, partial failure, and completion without reading the whole result list again.</li><li>The MakerWorld badge is text, not color alone.
+It is not a separate tap target.</li><li>Missing thumbnails or creator names must not leave broken images or empty labels.</li></ul></div></div>
+<p class="fine">Exact colors, thumbnail dimensions, spacing, and decorative illustrations are directional.
+The hierarchy, one-column layout, badge rule, ordering, continuation, important states, and accessibility behavior are authoritative.</p>
+</section>
+<section class="panel" id="design-decision">
+<h2>Decision record</h2>
+<p><strong>Selected recommendation:</strong> one mixed, single-column result list with a MakerWorld-only badge and a shared Show more control.</p>
+<p><strong>Rationale:</strong> reduce phone-screen clutter while keeping useful model information and easy queue actions.
+The MakerWorld badge identifies links with supported Bambu Handy handoff potential without making every card repeat a source label.</p>
+<p><strong>Rejected alternatives:</strong> the existing source columns and source-labeled result sections.
+They make source organization more prominent than the model selection task.</p>
+<p><strong>Review status:</strong> explicitly approved in the browser review.
+This design replaces the previous grouped-search presentation only; it does not change the connectors, shared password, queue identity, print history, or deployment shape.</p>
+</section>
+</main>
+<script>
+'use strict';
+const frame = document.querySelector('#app-preview');
+const picker = document.querySelector('#preview-state');
+const feed = document.querySelector('#demo-feed');
+const more = document.querySelector('#demo-more');
+const status = document.querySelector('#preview-status');
+const extras = [...document.querySelectorAll('.extra-result')];
+function setState(state) {
+  const allowed = ['results', 'loading', 'empty', 'partial', 'failed', 'more-loading'];
+  if (!allowed.includes(state)) return;
+  picker.value = state;
+  extras.forEach(card => { card.hidden = true; });
+  document.querySelector('#result-desk-clip').hidden = state === 'partial';
+  document.querySelector('#loading-state').hidden = state !== 'loading';
+  document.querySelector('#partial-notice').hidden = state !== 'partial';
+  document.querySelector('#empty-state').hidden = state !== 'empty';
+  document.querySelector('#failed-state').hidden = state !== 'failed';
+  feed.hidden = !['results', 'partial', 'more-loading'].includes(state);
+  more.hidden = feed.hidden;
+  more.disabled = state === 'more-loading';
+  more.textContent = state === 'more-loading' ? 'Loading more…' : 'Show more';
+  status.textContent = '';
+}
+document.querySelector('#preview-width').addEventListener('change', event => {
+  if (['phone', 'wide'].includes(event.target.value)) frame.dataset.width = event.target.value;
+});
+picker.addEventListener('change', event => setState(event.target.value));
+document.querySelector('#demo-search').addEventListener('submit', event => {
+  event.preventDefault();
+  extras.forEach(card => { card.hidden = true; });
+  setState('results');
+  status.textContent = 'Preview results shown. This mockup does not search the live services.';
+});
+more.addEventListener('click', () => {
+  extras.forEach(card => { card.hidden = picker.value === 'partial' && Boolean(card.querySelector('.makerworld-badge')); });
+  more.hidden = true;
+  status.textContent = 'More preview models were added at the end of the list.';
+});
+document.querySelector('#demo-manual').addEventListener('submit', event => {
+  event.preventDefault();
+  status.textContent = 'The live application would validate the link, add the model, and open Queue.';
+});
+document.addEventListener('click', event => {
+  const control = event.target.closest('[data-preview]');
+  if (!control) return;
+  event.preventDefault();
+  const messages = {
+    add: 'The live application would add this model and open Queue.',
+    model: 'The live application would open this model’s original source link.',
+    external: 'The live application would open MakerWorld search with the same query.',
+    navigation: 'Queue and History are unchanged. This preview shows Search only.',
+    refresh: 'The live application would manually refresh Search.'
+  };
+  status.textContent = messages[control.dataset.preview] || '';
+});
+</script>
+</body>
+</html>

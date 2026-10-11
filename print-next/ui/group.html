@@ -1,0 +1,3 @@
+<section class="source-page" data-source="{{.Group.Source}}" data-next="{{.Group.Next}}" data-more="{{.Group.HasMore}}" data-failed="{{if .Group.Error}}true{{else}}false{{end}}">
+{{if .Group.Error}}<p role="status">Search is unavailable. Try again later.</p>{{if .Group.Fallback}}<a class="button secondary" href="{{.Group.Fallback}}">Search on MakerWorld ↗</a>{{end}}{{else}}{{template "models.html" .}}{{end}}
+</section>
