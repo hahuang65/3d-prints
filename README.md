@@ -50,6 +50,19 @@ one.*
 
 ---
 
+## LED Matrix Enclosure
+
+![LED Matrix Enclosure](LED%20Matrix%20Enclosure/render.png)
+
+*A one-piece, open-front shell for an LED matrix, with a 191.77 × 96.52 × 57.15 mm clear cavity.*
+
+→ [`LED Matrix Enclosure/`](LED%20Matrix%20Enclosure/) ·
+[`led_matrix_enclosure.scad`](LED%20Matrix%20Enclosure/led_matrix_enclosure.scad) ·
+[`led_matrix_enclosure.stl`](LED%20Matrix%20Enclosure/led_matrix_enclosure.stl) ·
+[README](LED%20Matrix%20Enclosure/README.md)
+
+---
+
 ## Number 3 Cookie Cutter
 
 ![Number 3 Cookie Cutter](Number%203%20Cookie%20Cutter/render.png)
