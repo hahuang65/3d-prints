@@ -119,6 +119,22 @@ water bottles.*
 
 ---
 
+## WiFi Block
+
+![WiFi Block](WiFi%20Block/render.png)
+
+*Two-color guest Wi-Fi block with a QR code, a sealed NFC sticker pocket,
+and a rear recess for a coin magnet.*
+
+→ [`WiFi Block/`](WiFi%20Block/) ·
+[`wifi_block.scad`](WiFi%20Block/wifi_block.scad) ·
+[`wifi_block_body.stl`](WiFi%20Block/wifi_block_body.stl) ·
+[`wifi_block_ink.stl`](WiFi%20Block/wifi_block_ink.stl) ·
+[Bambu Studio project](WiFi%20Block/wifi_block_bambu.3mf) ·
+[README](WiFi%20Block/README.md)
+
+---
+
 ## License
 
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc/4.0/)

@@ -1,0 +1,6 @@
+{
+  "mode": "SingleExtruder",
+  "gcodes": [
+    {"type": "PausePrint", "print_z": 3.2, "color": "", "extruder": 1, "extra": ""}
+  ]
+}
