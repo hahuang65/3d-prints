@@ -10,6 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 HERE = Path(__file__).resolve().parent
 CORE_TYPE = "application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
 CORE_NS = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
+BAMBU_NS = "http://schemas.bambulab.com/package/2021"
 REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
 TYPE_NS = "http://schemas.openxmlformats.org/package/2006/content-types"
 MODEL_REL = "http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"
@@ -46,9 +47,10 @@ def metadata(parent, key, value):
 
 
 def package(path):
-    main = ET.Element("model", xmlns=CORE_NS, unit="millimeter")
+    main = ET.Element("model", xmlns=CORE_NS, unit="millimeter", attrib={"xmlns:bamboo_slicer": BAMBU_NS})
     ET.SubElement(main, "metadata", name="Title").text = "WiFi Block"
-    ET.SubElement(main, "metadata", name="BambuStudio:3mfVersion").text = "1"
+    # Bambu Studio also reads this QName, whose local name does not start with a digit.
+    ET.SubElement(main, "metadata", name="bamboo_slicer:Version3mf").text = "1"
     resources = ET.SubElement(main, "resources")
     materials = ET.SubElement(resources, "basematerials", id="1")
     settings = ET.Element("config")

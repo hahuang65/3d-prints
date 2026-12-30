@@ -83,9 +83,9 @@ Use these commands to rebuild the example or regenerate the private exports afte
 Run them in the directory that contains the source files.
 
 ```sh
-timeout 60s openscad --hardwarnings --export-format binstl -D 'part="body"' -o wifi_block_body.stl wifi_block.scad
-timeout 60s openscad --hardwarnings --export-format binstl -D 'part="ink"' -o wifi_block_ink.stl wifi_block.scad
-timeout 15s python -B package_3mf.py
+timeout 60s openscad --hardwarnings --export-format binstl -D 'part="body"' -o wifi_block_body.stl wifi_block.scad &&
+  timeout 60s openscad --hardwarnings --export-format binstl -D 'part="ink"' -o wifi_block_ink.stl wifi_block.scad &&
+  timeout 15s python -B package_3mf.py
 ```
 
 `package_3mf.py` keeps the parts aligned and replaces the generic 3MF only after the new archive closes.
@@ -93,6 +93,9 @@ Add the pause in Bambu Studio before saving a print project, or use `--load-cust
 The generic 3MF does not itself contain a pause.
 
 The OpenSCAD parameters set label sizes and spacing, QR pitch, body thickness, and hardware fits.
+The model narrows lettering that exceeds the available width.
+It also reduces the height if the lettering extends beyond its allotted space above or below.
+Check the stroke widths in the slicer after enlarging or changing a label.
 The QR matrix is generated separately.
 If you change the hardware dimensions or the cavity height, recheck the slice, pause, and mounting fit.
 Run `timeout 20s python -B check_mesh.py` to validate the included sample design before changing parameters.

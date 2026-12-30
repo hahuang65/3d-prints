@@ -42,6 +42,7 @@ subtitle_y = header_y - header_height / 2 - line_gap - subtitle_height / 2;
 magnet_y = -height / 2 + hardware_edge_margin + magnet_pocket_diameter / 2;
 nfc_y = height / 2 - hardware_edge_margin - nfc_pocket_diameter / 2;
 boolean_overlap = 0.1;
+outline_segments = 64;
 
 assert(matrix_size >= 21 && matrix_size % 4 == 1, "Expected a full-size QR symbol");
 assert(min([for (row = wifi_rows) len(row)]) == matrix_size &&
@@ -58,7 +59,7 @@ assert(body_thickness - nfc_face_cover - nfc_pocket_depth >= 1.5, "Leave materia
 assert(corner_radius > 0 && corner_radius < min(width, height) / 2);
 
 module outline() {
-    offset(r = corner_radius, $fn = 64)
+    offset(r = corner_radius, $fn = outline_segments)
         square([width - 2 * corner_radius, height - 2 * corner_radius], center = true);
 }
 
@@ -73,11 +74,40 @@ module qr_ink() {
                             square(module_pitch);
 }
 
+module fit_label(width_limit, height_limit) {
+    // The mirrors center the resize bounds. The box keeps fitting labels from stretching.
+    // Put the helpers above Z 0 so the projection keeps only the original lettering.
+    projection(cut = true)
+        resize([width_limit, height_limit, 0])
+            union() {
+                linear_extrude(height = 1, center = true) children();
+                translate([0, 0, 2]) {
+                    mirror([1, 0, 0])
+                        linear_extrude(height = 1, center = true) children();
+                    mirror([0, 1, 0])
+                        linear_extrude(height = 1, center = true) children();
+                    cube([width_limit, height_limit, 1], center = true);
+                }
+            }
+}
+
+function label_width_at(y, half_span) =
+    let(y_extent = abs(y) + half_span,
+        corner_y = max(0, y_extent - (height / 2 - corner_radius)),
+        // Stay inside the faceted arc. A full segment angle leaves extra clearance.
+        inner_radius = corner_radius * cos(360 / outline_segments),
+        arc_x = sqrt(max(0, inner_radius * inner_radius - corner_y * corner_y)))
+    width - 2 * max(face_margin, corner_radius - arc_x);
+
 module label(content, label_height, spacing, y) {
+    // Leave room for uneven glyph bounds without using up the gaps around the label.
+    alignment_slack = max(0, min(0.2, face_margin / 2, line_gap / 4, qr_label_gap / 2));
+    half_span = label_height / 2 + alignment_slack;
     translate([0, y])
-        resize([0, label_height], auto = true)
-            text(content, size = 10, font = "Fredoka:style=Bold", spacing = spacing,
-                 halign = "center", valign = "center", $fn = 48);
+        fit_label(label_width_at(y, half_span), 2 * half_span)
+            resize([0, label_height], auto = true)
+                text(content, size = 10, font = "Fredoka:style=Bold", spacing = spacing,
+                     halign = "center", valign = "center", $fn = 48);
 }
 
 module face_ink() {
