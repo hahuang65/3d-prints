@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
     printf '%s\n' 'Usage: build-private.sh [new-output-directory]' \
-        'Build a private WiFi Block 3MF from guest Wi-Fi credentials.' \
+        'Build a private WiFi Block Bambu project with the NFC insertion pause.' \
         'The default output directory is "$HOME/WiFi Block Private".' \
         'Choose a new directory outside Git.'
 }
@@ -25,6 +25,12 @@ for tool in realpath timeout python qrencode openscad; do
 done
 
 source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+template="$source_dir/wifi_block_bambu.3mf"
+if [[ ! -r "$template" ]]; then
+    printf 'Missing Bambu project template: %s\n' "$template" >&2
+    exit 1
+fi
+
 destination=$(realpath -m -- "${1:-$HOME/WiFi Block Private}")
 python -B "$source_dir/prepare_pattern.py" --private-dir "$destination"
 
@@ -45,7 +51,7 @@ build_step 'Body STL export' timeout 60s openscad --hardwarnings --export-format
     -D 'part="body"' -o wifi_block_body.stl wifi_block.scad
 build_step 'Ink STL export' timeout 60s openscad --hardwarnings --export-format binstl \
     -D 'part="ink"' -o wifi_block_ink.stl wifi_block.scad
-build_step '3MF packaging' timeout 15s python -B package_3mf.py
+build_step '3MF packaging' timeout 15s python -B package_3mf.py --bambu-template "$template"
 
-printf '\nOpen this file in Bambu Studio: %s\n' "$destination/wifi_block.3mf"
-printf '%s\n' 'This 3MF has no NFC pause. Add the pause in the slicer if you are inserting a sticker.'
+printf '\nOpen this file in Bambu Studio: %s\n' "$destination/wifi_block_bambu.3mf"
+printf '%s\n' 'The P2S project includes an NFC insertion pause before Z 3.20 mm. Verify it in the sliced preview.'

@@ -38,7 +38,7 @@ The model keeps the cell pitch, light border, and hardware separation instead of
 
 The included QR code is a test pattern for a fictional guest network.
 Do not print it expecting it to join your network.
-Run [`build-private.sh`](build-private.sh) from this folder in an interactive terminal to build a 3MF for your own WPA/WPA2 guest network.
+Run [`build-private.sh`](build-private.sh) from this folder in an interactive terminal to build a Bambu project for your own WPA/WPA2 guest network.
 It requires Python, `qrencode`, OpenSCAD, `realpath`, and `timeout`.
 
 ```sh
@@ -46,9 +46,11 @@ It requires Python, `qrencode`, OpenSCAD, `realpath`, and `timeout`.
 ```
 
 The script prompts for the network name and reads the password without echoing it.
-Open `wifi_block.3mf` from `$HOME/WiFi Block Private` in Bambu Studio.
+Open `wifi_block_bambu.3mf` from `$HOME/WiFi Block Private` in Bambu Studio.
+It uses the included P2S profile and pauses before Z 3.20 mm for the NFC sticker.
+For another slicer, the script also creates `wifi_block.3mf` without a pause.
 To use a different output location, pass a new directory outside Git, for example `./build-private.sh "$HOME/Guest WiFi Print"`.
-The script does not overwrite an existing directory or add the NFC pause.
+The script does not overwrite an existing directory.
 
 The private model and the printed code expose whatever credentials the code contains.
 Do not upload, commit, or share a model generated with a password you intend to keep private.
@@ -60,7 +62,7 @@ Make sure the total sticker thickness, including adhesive or any ferrite backing
 
 ## Print and assemble
 
-1. Open the Bambu project for a sample print, or open your rebuilt 3MF for the actual network.
+1. Open the included Bambu project for a sample print, or open the private Bambu project for your actual network.
 2. Set the light body to one AMS slot and the dark lettering and QR code to the other.
    Keep both parts together, decorated face flat on the bed and magnet recess facing upward.
 3. Start with a 0.4 mm nozzle, 0.20 mm layers, two walls, 15% infill, and no supports.
@@ -89,8 +91,10 @@ timeout 60s openscad --hardwarnings --export-format binstl -D 'part="body"' -o w
 ```
 
 `package_3mf.py` keeps the parts aligned and replaces the generic 3MF only after the new archive closes.
-Add the pause in Bambu Studio before saving a print project, or use `--load-custom-gcodes nfc_pause.json` with compatible Bambu Studio CLI presets for the same layer heights.
-The generic 3MF does not itself contain a pause.
+To rebuild a private Bambu project as well, pass `--bambu-template` with the path to the original sample `wifi_block_bambu.3mf` in the repository.
+The sample must be separate from the output files.
+The template always uses the original pause height. If you change the cavity, layer heights, or orientation, check the slice and move the pause as needed.
+When using the generic 3MF, add the pause in Bambu Studio or use `--load-custom-gcodes nfc_pause.json` with compatible CLI presets.
 
 The OpenSCAD parameters set label sizes and spacing, QR pitch, body thickness, and hardware fits.
 The model narrows lettering that exceeds the available width.
