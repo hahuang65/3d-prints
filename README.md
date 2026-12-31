@@ -77,6 +77,22 @@ one.*
 
 ---
 
+## Mini SPAM Musubi Maker
+
+![Mini SPAM Musubi Maker](Mini%20SPAM%20Musubi%20Maker/render.png)
+
+*Individual and triple open-bottom rice molds with tapered edges and a shared
+hand press, sized for SPAM slices cut crosswise into thirds.*
+
+→ [`Mini SPAM Musubi Maker/`](Mini%20SPAM%20Musubi%20Maker/) ·
+[`mini_spam_musubi_maker.scad`](Mini%20SPAM%20Musubi%20Maker/mini_spam_musubi_maker.scad) ·
+[Individual mold STL](Mini%20SPAM%20Musubi%20Maker/mini_spam_musubi_maker_single.stl) ·
+[Triple mold STL](Mini%20SPAM%20Musubi%20Maker/mini_spam_musubi_maker_triple.stl) ·
+[Shared press STL](Mini%20SPAM%20Musubi%20Maker/mini_spam_musubi_maker_press.stl) ·
+[README](Mini%20SPAM%20Musubi%20Maker/README.md)
+
+---
+
 ## Number 3 Cookie Cutter
 
 ![Number 3 Cookie Cutter](Number%203%20Cookie%20Cutter/render.png)
